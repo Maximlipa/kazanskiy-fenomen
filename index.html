@@ -1840,7 +1840,7 @@ c:[{t:'«— С Теплоконтроля. Я под Рустемом хожу.
  {t:'Рвануть бегом.',roll:{st:'sila',dc:9,ok:'x_gop_run',no:'x_gop_fight'},h:'бег'},{t:'Отдать всю мелочь.',go:'__end',fx:{rub:-99,avt:-5},r:'Они пересчитывают и уходят, посмеиваясь.'}]},
 x_gop_ok:{side:1,fx:{avt:3},t:`Чужие переглядываются. «Ладно, иди». Расступаются. Хорошо быть чьим-то. Пока.`,c:[END]},
 x_gop_run:{side:1,t:`Ты бежишь через дворы, как никогда в жизни. Сзади свистят, но отстают. Сердце колотится где-то в горле.`,c:[END]},
-x_gop_fight:{side:1,fx:{hp:-25,avt:3},t:`Бьют быстро, втроём, без лишних слов. Забирают мелочь. Ты сидишь на снегу и сплёвываешь кровь.`,onEnter:s=>{s.rub=Math.max(0,s.rub-1)},c:[END]},
+x_gop_fight:{side:1,fx:{hp:-25,avt:3},t:s=>`Бьют быстро, втроём, без лишних слов. Забирают мелочь. Ты сидишь ${season()==='w'?'на снегу':'на асфальте'} и сплёвываешь кровь.`,onEnter:s=>{s.rub=Math.max(0,s.rub-1)},c:[END]},
 x_wagons:{side:1,d:'Товарная станция',t:`На товарной станции бригадир ищет грузчиков на ночь. Вагон цемента. Трёшка на руки.`,
 c:[{t:'Разгружать.',go:'__end',adv:240,fx:{rub:3,hp:-15,sila:0},r:'Четыре часа мешков по пятьдесят кило. Спина горит. Три рубля в кармане — твои, честные.'},{t:'Не сегодня.',go:'__end'}]},
 x_shket:{side:1,d:'Двор',t:`Шкет догоняет тебя у подъезда.
@@ -2253,7 +2253,7 @@ const BG={
   g.fillStyle='#6b4a2b';g.fillRect(W*.05,H*.6,W*.9,H*.06);for(let i=0;i<4;i++){g.fillStyle='#b88a5a';g.beginPath();g.ellipse(W*(.15+i*.2),H*.58,W*.04,H*.025,0,0,7);g.fill()}
   for(let i=0;i<16;i++)glow(g,R()*W,R()*H*.7,H*.25,'rgba(255,255,255,.18)')}};
 // ===== персонажи =====
-const VC={hero:{top:'#3a5a7a',hair:'#4a3020',jacket:1},father:{top:'#4a4f5a',hair:'#5a4a3a',hat:'hat',coat:1,mus:1,age:1},mother:{top:'#7a3b4a',hair:'#6b4a2b',girl:1,bun:1,age:1},tanya:{top:'#c0392b',hair:'#8a5a2b',girl:1,kid:1,braid:1},
+const VC={gop1:{top:'#2a2a2e',legs:'#1e2026',hair:'#1a1a1a',hat:'cap'},gop2:{top:'#3a3226',legs:'#22262e',hair:'#3a2a1a',big:1},gop3:{top:'#26303a',legs:'#1c1e24',hair:'#2a1a12',tall:1,thin:1},hero:{top:'#3a5a7a',hair:'#4a3020',jacket:1},father:{top:'#4a4f5a',hair:'#5a4a3a',hat:'hat',coat:1,mus:1,age:1},mother:{top:'#7a3b4a',hair:'#6b4a2b',girl:1,bun:1,age:1},tanya:{top:'#c0392b',hair:'#8a5a2b',girl:1,kid:1,braid:1},
  shama:{top:'#3b3b3b',hair:'#2a1d14',hat:'cap',scar:1},mosol:{top:'#5a6b3a',hair:'#3a2a1a',thin:1,tall:1},kaban:{top:'#6b3b2b',hair:'#1a1a1a',big:1},shket:{top:'#8a6a3a',hair:'#c9a36a',kid:1},
  lena:{top:'#2c4f8c',hair:'#1d140e',girl:1,braid:1},rustem:{top:'#7a5232',hair:'#1a1a1a',big:1,fur:1},gosha:{top:'#4a5a6a',hair:'#3a2a1a',glasses:1,thin:1},palych:{top:'#1e2a44',hair:'#9a9a9a',big:1,stripes2:1,age:1},
  bizon:{top:'#2a2a2a',hair:'#c0602a',big:1},sabirov:{top:'#6e6e6e',hair:'#222',hat:'hat',coat:1,smoke:1,mus:1,age:1},vadik:{top:'#3a6ea5',hair:'#5a3a1a',thin:1},raisa:{top:'#5a3a5a',hair:'#999',girl:1,bun:1,glasses:1,age:1},
@@ -3597,9 +3597,16 @@ const g3Wrap=(name,after)=>{const f=window[name];window[name]=function(){const r
 function g3Sync(){if(!G3.ready||!G3.on)return;if(!s){G3.mode='title';return}g3Season();
  if(s.mode==='map'){if(G3.mode!=='map'){const wasScene=G3.mode==='scene';G3.mode='map';G3.icpt=null;G3.mapPose=null;g3Clear();G3.walked=0;Object.values(G3.zones).forEach(z=>z.ring.visible=true);const n=NODES[s.loc]?s.loc:(G3.lastNode||'home');const[p,q]=g3P(n);if(!G3.heroPlaced||(wasScene?(s.loc!==G3.locAtScene&&Math.hypot(G3.hero.position.x-p,G3.hero.position.z-q)>12):Math.hypot(G3.hero.position.x-p,G3.hero.position.z-q)>30)){const t=G3TGT[n]||[0,-1];G3.hero.position.set(p-t[0]*3.2,0,q-t[1]*3.2);g3FaceNode(n);if(g3FP()){const q2=G3.qOrig?questInfo():null,z=q2&&G3.zones[q2.node],hp=G3.hero.position;if(z&&q2.node!==n)G3.camYaw=Math.atan2(-(z.x-hp.x),-(z.z-hp.z));else G3.camYaw+=Math.PI;G3.fpPitch=0;G3.yS=G3.camYaw}G3.heroPlaced=1}G3.hero.visible=true;g3NPCs()}}
  else{if(G3.mode!=='scene'){G3.locAtScene=s.loc;const d=G3.hero.rotation.y;G3.mapPose={A:G3.hero.position.clone().addScaledVector(new THREE.Vector3(Math.sin(d),0,Math.cos(d)),-.5),dir:d}}G3.mode='scene';const id=curId();const D=sceneData();const ch=g3Cast(D.chars,id);const key=id+'|'+ch.join(',')+'|'+s.bg+'|'+s.loc;if(key!==G3.key){g3Stage(ch);G3.key=key}}}
-function g3Cast(ch,id){if(ch&&ch.length)return ch;if(s.bg==='train')return /father/.test(id)?['father']:['mother','tanya'];return ch||[]}
+function g3Cast(ch,id){if(/^x_gop/.test(id||''))return['gop1','gop2','gop3'];if(ch&&ch.length)return ch;if(s.bg==='train')return /father/.test(id)?['father']:['mother','tanya'];return ch||[]}
 function g3HeadY(a){const u=a.userData;return a.position.y+u.H*.9-(u.pose==='sit'?.36*u.S:0)}
-function g3Clear(){G3.actors.forEach(g3Free);G3.actors=[];G3.key='';if(G3.setL)G3.setL.intensity=0;G3.indoor=false}
+const G3NOSMOKE=/^(gop|shama|mosol|kaban|shket|m1|m2|m3|gvozd|vadik|bizon|dinar|hero|tanya|lena|gosha|mother|raisa|babka)/;
+function g3Direct(txt,sp){if(!G3.stage)return;const T=String(txt||'');const acts=G3.actors.filter(a=>a.userData.key!=='hero');const who=acts.find(a=>a.userData.key===sp)||(acts.length===1?acts[0]:null);
+ if(who){const k=who.userData.key;if(/затяг|закур|курит|папирос|сигарет|Беломор|окурок|дымит/i.test(T)&&!G3NOSMOKE.test(k)){who.userData.smoke=1;const lk=curId()+s.ci;if(/затяг|закур/i.test(T)&&who.userData.dragK!==lk){who.userData.dragK=lk;who.userData.dragNow=1}}if(/в окно|за окн|столб|проносящ|в стекло/i.test(T)&&G3.stage.win)who.userData.lookWin=1}
+ const SD=G3SDIR[curId()]||G3SDIR[s.cur];if(SD)acts.forEach(a=>{const f=SD[a.userData.key];if(f)Object.assign(a.userData,f)});
+ acts.forEach(a=>{const u=a.userData;if(u.lookWin&&G3.stage.win)u.look=u.talk?G3.cam.position:G3.stage.win})}
+// постановка конкретных сцен
+const G3SDIR={start_father:{father:{lookWin:1,smoke:1}},start_window:{mother:{lookWin:1}}};
+function g3Clear(){if(G3.smk)G3.smk.forEach(p=>{p.age=9;p.sp.visible=false});G3.actors.forEach(g3Free);G3.actors=[];G3.key='';if(G3.setL)G3.setL.intensity=0;G3.indoor=false}
 // фоновые персонажи района
 function g3NPCs(){const st=s?s.stage:1;const key=st+'|'+(s?s.slot:0);if(G3.npcKey===key)return;G3.npcKey=key;G3.npcs.forEach(g3Free);G3.npcs=[];
  const L=st===2?[['dinar','tram',2,-1],['gvozd','garages',-3,4],['m1','garages',-1,5],['vadik','bakery',3,1],['babka','home',-6,-2],['man','tram',-2,-2]]
@@ -3607,7 +3614,7 @@ function g3NPCs(){const st=s?s.stage:1;const key=st+'|'+(s?s.slot:0);if(G3.npcKe
  L.forEach(([k,n,dx,dz])=>{const[p,q]=g3P(n);G3.lite=true;const c=g3Char(k);G3.lite=false;c.position.set(p+dx,0,q+dz);c.rotation.y=g3r(0,6);c.userData.home=[p+dx,q+dz];G3.world.add(c);G3.npcs.push(c);
   if(n==='garages')g3Pose(c,'pockets');if(k==='babka'){c.position.set(-74.45,0,-57);c.rotation.y=-Math.PI/2;c.userData.home=[-74.45,-57];g3Pose(c,'sit');c.userData.noLook=1}})}
 // постановка сцены
-function g3Stage(chars){g3Clear();const T=THREE;let A,dir,setL=null;const bg=s.bg||'yard';
+function g3Stage(chars){g3Clear();const T=THREE;let A,dir,setL=null;let bg=s.bg||'yard';if(/^x_gop/.test(curId())){bg='__here';G3.bgWorld.__here=G3.lastNode||'yard'}
  G3.indoor=false;let dist=4.2;const FP=g3FP();const nearMP=()=>{if(!G3.mapPose)return false;const[p,q]=g3P(G3.bgWorld[bg]);return Math.hypot(G3.mapPose.A.x-p,G3.mapPose.A.z-q)<35};
  if(G3.icpt&&G3.bgWorld[bg]&&bg!=='roof'){A=G3.icpt.A.clone();dir=G3.icpt.dir}
  else if(G3.bgWorld[bg]&&bg!=='roof'&&nearMP()){A=G3.mapPose.A.clone();dir=G3.mapPose.dir}
@@ -3619,14 +3626,14 @@ function g3Stage(chars){g3Clear();const T=THREE;let A,dir,setL=null;const bg=s.b
   dir=Math.atan2(tgt[0],tgt[1]);A=new T.Vector3(p-tgt[0]*3,0,q-tgt[1]*3)}
  G3.hero.visible=false;G3.npcs.forEach(n=>n.visible=false);(G3.peds||[]).forEach(w=>w.c.visible=false);Object.values(G3.zones).forEach(z=>{z.ring.visible=false;z.beam.visible=false});G3.arrow.visible=false;
  const fw=new T.Vector3(Math.sin(dir),0,Math.cos(dir)),rt=new T.Vector3(-Math.cos(dir),0,Math.sin(dir));
- const SO=G3.bgSet[bg]&&G3.sets[G3.bgSet[bg]],seats=SO&&SO.seats&&!chars.includes('father')?SO.seats:null;dist=g3SD(dist,chars.length);const n=chars.length,gp=g3Gap();chars.forEach((k,i)=>{let kk=k;if(G3.indoor&&VC[k]&&(VC[k].hat==='hat'||VC[k].hat==='cap')&&!/sabirov|dezh/.test(k)){kk=k+'_in';if(!VC[kk])VC[kk]=Object.assign({},VC[k],{hat:null})}const c=g3Char(kk);const p=g3Slot(A,fw,rt,i,n,dist);if(G3STY[k]&&!G3.indoor)c.userData.pose=G3STY[k];c.position.copy(p);c.position.y=A.y;
-  c.rotation.y=dir+Math.PI;if(seats&&seats[i]){c.position.set(SO.g.position.x+seats[i][0],0,seats[i][1]);c.rotation.y=seats[i][2];g3Pose(c,'sit')}if(k==='tanya'&&bg==='train'&&s.cur==='start')c.userData.sleep=1;c.userData.key=k;c.userData.d.key=kk;G3.scene.add(c);G3.actors.push(c)});
+ const SO=G3.bgSet[bg]&&G3.sets[G3.bgSet[bg]],winP=SO&&SO.win?new T.Vector3(SO.g.position.x+SO.win[0],SO.win[1],SO.win[2]):null,seats=SO&&SO.seats&&!chars.includes('father')?SO.seats:null;dist=g3SD(dist,chars.length);const n=chars.length,gp=g3Gap();chars.forEach((k,i)=>{let kk=k;if(G3.indoor&&VC[k]&&(VC[k].hat==='hat'||VC[k].hat==='cap')&&!/sabirov|dezh/.test(k)){kk=k+'_in';if(!VC[kk])VC[kk]=Object.assign({},VC[k],{hat:null})}const c=g3Char(kk);const p=g3Slot(A,fw,rt,i,n,dist);if(G3STY[k]&&!G3.indoor)c.userData.pose=G3STY[k];c.position.copy(p);c.position.y=A.y;
+  c.rotation.y=dir+Math.PI;if(seats&&seats[i]){c.position.set(SO.g.position.x+seats[i][0],0,seats[i][1]);c.rotation.y=seats[i][2];g3Pose(c,'sit')}if(k==='tanya'&&bg==='train'&&s.cur==='start')c.userData.sleep=1;if(bg==='train'&&n===1&&k==='father'){c.position.set(SO.g.position.x+.62,0,-1.62);c.rotation.y=-Math.PI/2-.35}c.userData.key=k;c.userData.d.key=kk;G3.scene.add(c);G3.actors.push(c)});
  const h=g3Char('hero');h.position.copy(A).addScaledVector(fw,SO&&SO.heroOff!=null&&seats?SO.heroOff:.5);h.position.y=A.y;h.rotation.y=dir;h.userData.key='hero';G3.scene.add(h);G3.actors.push(h);
- G3.stage={A,dir,fw,rt,dist,camP:new T.Vector3(),camL:new T.Vector3(),fov:50,eye:seats&&SO.eye?SO.eye:1.62*h.userData.S};
+ G3.stage={A,dir,fw,rt,dist,camP:new T.Vector3(),camL:new T.Vector3(),fov:50,eye:seats&&SO.eye?SO.eye:1.62*h.userData.S,win:winP};
  const c0=FP?h.position.clone():A.clone().addScaledVector(fw,-.6);c0.y+=FP?G3.stage.eye:1.65;G3.cam.position.copy(c0);if(FP)h.visible=false;G3.sl={y:0,p:0};G3.stage.cur=c0.clone();G3.stage.look=A.clone().addScaledVector(fw,dist);G3.stage.look.y+=1.4;G3.stage.curL=G3.stage.look.clone();
  actorsLook()}
 function actorsLook(){const st=G3.stage;if(!st)return;const hero=G3.actors.find(a=>a.userData.key==='hero');G3.actors.forEach(a=>{if(a!==hero)a.userData.look=g3FP()?G3.cam.position:(hero?hero.position:null)})}
-function g3ShotFor(sp){const st=G3.stage;const T=THREE;const hero=G3.actors.find(a=>a.userData.key==='hero');const act=G3.actors.find(a=>a.userData.key===sp);
+function g3ShotFor(sp){const st=G3.stage;const T=THREE;const hero=G3.actors.find(a=>a.userData.key==='hero');const act=G3.actors.find(a=>a.userData.key===sp)||(sp!=='hero'?st.focus:null);
  let P,L,fov=50;if(sp==='hero'&&hero){P=hero.position.clone().addScaledVector(st.fw,Math.min(1.8,st.dist*.75)).addScaledVector(st.rt,.25);P.y=st.A.y+1.6;L=hero.position.clone();L.y+=1.5*hero.userData.S;return{P,L,fov:48}}
  if(act){P=st.A.clone().lerp(act.position,G3.cam.aspect<1?.25:.42);P.y=st.A.y+1.58;L=act.position.clone();L.y+=1.5*act.userData.S;return{P,L,fov:40}}
  if(sp==='hero'&&hero){// обратная точка: смотрим на героя
@@ -3636,7 +3643,7 @@ function g3ShotFor(sp){const st=G3.stage;const T=THREE;const hero=G3.actors.find
  return{P,L,fov}}
 
 function g3ShotFP(sp,t){const st=G3.stage,T=THREE;const hero=G3.actors.find(a=>a.userData.key==='hero');const P=(hero?hero.position:st.A).clone();P.y+=(st.eye||1.62)+Math.sin(t*1.3)*.006;
- let act=G3.actors.find(a=>a.userData.key===sp&&a!==hero);if(act)st.lastAct=act;else act=st.lastAct&&G3.actors.includes(st.lastAct)?st.lastAct:null;let L;
+ let act=G3.actors.find(a=>a.userData.key===sp&&a!==hero)||st.focus;if(act)st.lastAct=act;else act=st.lastAct&&G3.actors.includes(st.lastAct)?st.lastAct:null;let L;
  if(act){L=act.position.clone();L.y=g3HeadY(act)}else{L=new T.Vector3();let n=0,hy=0;G3.actors.forEach(a=>{if(a!==hero){L.add(a.position);hy+=g3HeadY(a);n++}});if(n){L.divideScalar(n);L.y=hy/n}else{L=st.A.clone().addScaledVector(st.fw,st.dist);L.y+=1.5}}
  // не задирать и не опускать взгляд слишком сильно
  const dy=L.y-P.y,hd=Math.hypot(L.x-P.x,L.z-P.z)||1;if(Math.abs(dy/hd)>.35)L.y=P.y+Math.sign(dy)*hd*.35;return{P,L,fov:60}}
@@ -3692,7 +3699,12 @@ function g3Loop(now){requestAnimationFrame(g3Loop);if(!G3.on||!G3.ready||documen
   G3.npcs.forEach(c=>{c.visible=true;const d=Math.hypot(c.position.x-hp.x,c.position.z-hp.z);c.userData.look=d<7&&!c.userData.noLook?hp:null;g3Anim(c,dt,t)});g3PedTick(dt,t)}
  else{// сцена
   g3Sync();G3.arrow.visible=false;G3.hero.visible=false;const D=sceneData();const i=Math.min(s.ci,D.ch.length-1);const sp=D.spk[i];const chunk=D.ch[i]||'';
-  const emo=typeof emoOf==='function'?emoOf(chunk):'';G3.actors.forEach(a=>{const k=a.userData.key;const me=k===sp;if(k==='hero'&&G3.stage)a.visible=!g3FP()&&sp==='hero';a.userData.talk=me&&!!TW.timer;g3Emo(a,me?(emo||''):'');g3Anim(a,dt,t)});
+  const emo=typeof emoOf==='function'?emoOf(chunk):'';
+  // говорит, пока звучит озвучка; без озвучки — сколько нужно, чтобы произнести реплику
+  const lk=curId()+'|'+s.ci+'|'+String(chunk).length;if(G3.lineK!==lk){G3.lineK=lk;G3.lineT0=t;G3.lineDur=Math.max(1.6,Math.min(9,String(chunk||'').replace(/[«»—–\-\s]/g,'').length/12))}
+  const voiceOn=typeof AU!=='undefined'&&AU.a&&!AU.a.paused&&!AU.a.ended,talking=voiceOn||(t-G3.lineT0)<G3.lineDur;
+  g3Direct(chunk,sp);g3Narr(chunk,sp,t);
+  G3.actors.forEach(a=>{const k=a.userData.key;const me=k===sp;if(k==='hero'&&G3.stage)a.visible=!g3FP()&&sp==='hero';a.userData.talk=me&&talking&&!a.userData.sleep;if(!a.userData.emoA)g3Emo(a,me?(emo||''):'');g3Anim(a,dt,t)});
   if(G3.stage){const st=G3.stage;const FP=g3FP();const sh=FP?g3ShotFP(sp,t):g3ShotFor(sp);if(!FP&&!G3.indoor&&st.A.x<900){const d=sh.P.clone().sub(sh.L),L0=d.length();d.normalize();for(let k=1;k<=12;k++){const dd=L0*k/12;const q=sh.L.clone().addScaledVector(d,dd);if(g3CamHit(q.x,q.z,q.y)||G3.col.some(c=>q.x>c[0]-.35&&q.x<c[2]+.35&&q.z>c[1]-.35&&q.z<c[3]+.35&&!(c[4]&&c[4]<q.y))){sh.P.copy(sh.L).addScaledVector(d,Math.max(.9,dd-.5));break}}}st.cur.lerp(sh.P,Math.min(1,dt*(FP?6:2.2)));st.curL.lerp(sh.L,Math.min(1,dt*(FP?3.2:2.6)));cam.position.copy(st.cur);
    if(CV.shake>(G3.lastSh||0)+.3){const att=G3.actors.find(a=>a.userData.key===sp&&a.userData.key!=='hero')||G3.actors.find(a=>a.userData.emo==='angry'&&a.visible);if(att){att.userData.punch=.45;G3.actors.forEach(a=>{if(a!==att&&a.visible)a.userData.flinch=.4})}}G3.lastSh=CV.shake;
    if(CV.shake>0){cam.position.x+=(Math.random()-.5)*CV.shake*.12;cam.position.y+=(Math.random()-.5)*CV.shake*.12;CV.shake=Math.max(0,CV.shake-dt*2)}
@@ -3713,7 +3725,7 @@ function g3Loop(now){requestAnimationFrame(g3Loop);if(!G3.on||!G3.ready||documen
  if(G3.tram){G3.tram.position.x+=dt*9;if(G3.tram.position.x>320)G3.tram.position.x=-320}
  // костёр
  if(G3.fire&&G3.night>.3&&focus){const f=Math.hypot(focus.x-G3.fire[0],focus.z-G3.fire[1])<Math.hypot(focus.x-G3.fire2[0],focus.z-G3.fire2[1])?G3.fire:G3.fire2;G3.fireL.position.set(f[0],1.4,f[1]);G3.fireL.intensity=(4+Math.sin(t*17)*1.2+Math.sin(t*7)*.8)*G3.night}else G3.fireL.intensity=0;
- if(G3.waterMat)G3.waterMat.map.offset.x=(t*.01)%1;if(G3.trainWin)G3.trainWin.offset.x=(t*.06)%1;g3GrassTick(t);try{g3SeasonTex();g3FlatTick(dt,t);g3SndTick(dt,t)}catch(e){if(!G3.lifeErr){G3.lifeErr=1;console.warn('life',e)}}
+ if(G3.waterMat)G3.waterMat.map.offset.x=(t*.01)%1;if(G3.trainWin)G3.trainWin.offset.x=(t*.06)%1;g3GrassTick(t);try{g3SeasonTex();g3FlatTick(dt,t);g3SndTick(dt,t);g3SmokeTick(dt,t)}catch(e){if(!G3.lifeErr){G3.lifeErr=1;console.warn('life',e)}}
  G3.cloth.forEach((c,i)=>{c.rotation.x=Math.sin(t*2+i)*.25+.1});G3.flash.forEach(f=>{f.material.emissiveIntensity=(Math.sin(t*9)>0?1.8:.2)});
  G3.smoke.forEach(p=>{p.userData.t=(p.userData.t+dt*.04)%1;const k=p.userData.t;p.position.set(50+k*14,57+k*30,-195+k*6);p.scale.setScalar(.6+k*2.6);p.material.opacity=.4*(1-k)})
  g3Render(cam);g3Labels(!!G3.inside)}
@@ -3978,10 +3990,15 @@ function g3Anim(ch,dt,t){const u=ch.userData,P=u.P;if(!P||!P.hips)return;const V
  if(u.bag)Object.assign(T,{sRx:.02,eR:-.06,sRz:.14});
  if(u.sleep&&!u.talk){Object.assign(T,{hx:.38,hz:.32,lid:1.3});u.bk=5}
  // жесты во время речи
- if(u.talk&&!u.emo){u.gT=(u.gT||0)-dt;if(u.gT<=0){u.gT=1.1+g3R()*1.6;u.gest=g3R()<.3?-1:(g3R()*G3GEST.length|0)}if(u.gest>=0)Object.assign(T,{sLy:0,sRy:0},G3GEST[u.gest])}else if(!u.talk)u.gest=-1;
+ if(u.talk&&!u.emo&&!u.smoke){u.gT=(u.gT||0)-dt;if(u.gT<=0){u.gT=2.2+g3R()*2.2;u.gest=g3R()<.45?-1:(g3R()*G3GEST.length|0)}if(u.gest>=0)Object.assign(T,{sLy:0,sRy:0},G3GEST[u.gest])}else if(!u.talk){u.gest=-1;u.gT=.6}
  if(u.talk&&u.emo==='angry'&&Math.sin(t*1.3+u.ph0)>.2)Object.assign(T,{sRy:0,sRx:-1.15,eR:-.2,sRz:.05});
  // удар / отшатнуться
- let rate=6;if(u.punch>0){u.punch-=dt;const q=1-u.punch/.45,x=Math.sin(Math.min(1,q*1.7)*Math.PI);Object.assign(T,{sLx:-.85,eL:-1.8,sLz:.15,sRx:-.85-.7*x,eR:-1.9+1.8*x,sRz:.08,sp:.1+.12*x,hy:-.25*x});rate=22}
+ let rate=u.talk||u.gest>=0?3.2:4;
+ g3ActPose(ch,T,dt,t);
+ // курит: папироса в руке, затяжка, дым
+ if(u.smoke&&!W){g3Cig(ch);if(u.dragNow>0){u.ct0=t+u.ph0*3-.01;u.dragNow=0}const ct=((t-(u.ct0||0))+u.ph0*3)%7.5;u.drag=ct<1.6;if(u.drag)Object.assign(T,{sRx:-.95,sRz:-.42,sRy:.25,eR:-2.35,hx:-.04});else Object.assign(T,{sRx:.02,sRz:.04,sRy:.15,eR:-.55});
+  if(ct>1.9&&ct<2.6&&!u.puffed){u.puffed=1;g3Puff(ch,8)}if(ct<1.9)u.puffed=0;if(P.cigTip)P.cigTip.material.emissiveIntensity=u.drag?3.2:1.1;if(g3R()<dt*6)g3Puff(ch,1,1)}
+ if(u.punch>0){u.punch-=dt;const q=1-u.punch/.45,x=Math.sin(Math.min(1,q*1.7)*Math.PI);Object.assign(T,{sLx:-.85,eL:-1.8,sLz:.15,sRx:-.85-.7*x,eR:-1.9+1.8*x,sRz:.08,sp:.1+.12*x,hy:-.25*x});rate=22}
  if(u.flinch>0){u.flinch-=dt;const x=Math.sin((1-u.flinch/.4)*Math.PI);Object.assign(T,{sp:-.25*x,hx:-.32*x,sLx:-.9*x,sRx:-.9*x,eL:-1.6*x,eR:-1.6*x});rate=18}
  // моргание и взгляд
  u.bk-=dt;if(u.bk<0){T.lid=1.3;if(u.bk<-.13)u.bk=1.8+g3R()*3.6}
@@ -4041,7 +4058,7 @@ function g3Props(){const T=THREE;const M=c=>g3M(c),B=(st,x,y,z,w,h,d,c)=>st.box(
   const ket=C(s,-1.57,.87,-1.87,.085,.1,.16,'#d8d4c8',18);C(s,-1.57,1.03,-1.87,.05,.07,.025,'#c8c4b8',14);const sp=C(s,-1.47,.92,-1.87,.012,.02,.13,'#d8d4c8',8);sp.rotation.z=-1;
   B(s,1.48,1.05,-1.585,.03,.32,.04,'#c8c8c8');B(s,1.75,1.55,-1.595,.22,.06,.005,'#b8b8b0');
   B(s,-1.1,0,-2.2,.58,.86,.58,'#f2f0ea');B(s,-1.1,.86,-2.2,.44,.01,.38,'#9aa0a6');C(s,-1.1,.86,-2.42,.012,.012,.25,'#c0c0c0',8);const tp=C(s,-1.1,1.1,-2.36,.01,.01,.14,'#c0c0c0',8);tp.rotation.x=Math.PI/2;
-  const tl=new T.Mesh(new T.PlaneGeometry(1.3,.62),g3M('#fff',{map:G3.tex.tile}));tl.material.color.set('#e8ecee');add(s,tl,-1.42,1.18,-2.485);
+  s.win=[0,1.5,-2.48];const tl=new T.Mesh(new T.PlaneGeometry(1.3,.62),g3M('#fff',{map:G3.tex.tile}));tl.material.color.set('#e8ecee');add(s,tl,-1.42,1.18,-2.485);
   curtains(s,0,1.5,-2.46,1.4,1.2,0,'#c8703a');
   B(s,1.2,1.55,-2.45,.24,.16,.08,'#6a4a2a');B(s,1.2,1.55,-2.408,.16,.1,.002,'#3a2a1a');
   paper(s,.86,1.5,-2.488,.3,.42,0,(g,w,h)=>{g.fillStyle='#f4f0e6';g.fillRect(0,0,w,h);g.fillStyle='#b8262c';g.fillRect(0,0,w,h*.28);g.fillStyle='#f4f0e6';g.font='bold 30px Georgia';g.textAlign='center';g.fillText('1978',w/2,h*.21);g.fillStyle='#333';g.font='12px monospace';for(let r=0;r<5;r++)for(let c=0;c<7;c++)g.fillText(''+(r*7+c+1>30?'':r*7+c+1),10+c*17,h*.38+r*16)});
@@ -4058,13 +4075,13 @@ function g3Props(){const T=THREE;const M=c=>g3M(c),B=(st,x,y,z,w,h,d,c)=>st.box(
   B(s,1.2,0,-1.25,.42,.45,.42,'#7a5232');B(s,1.2,.45,-1.43,.42,.48,.05,'#7a5232');
   B(s,1.6,0,-.2,.38,1.7,1,'#6a4a2a');for(let i=0;i<4;i++){B(s,1.42,.35+i*.38,-.2,.02,.02,.96,'#5a3a1a');for(let j=0;j<6;j++)B(s,1.5,.37+i*.38,-.6+j*.15,.2,.26,.07+(j%3)*.02,['#8a2a2a','#2a4a6a','#4a6a3a','#6a5a2a','#3a3a3a'][(i+j)%5])}
   paper(s,.6,1.9,-2.235,.6,.42,0,(g,w,h)=>{g.fillStyle='#e8e0cc';g.fillRect(0,0,w,h);g.fillStyle='#b8262c';g.font='bold 20px Georgia';g.textAlign='center';g.fillText('ХОККЕЙ',w/2,26);g.fillStyle='#1e3a8a';g.fillRect(14,36,w-28,h-50);g.fillStyle='#f0ebe0';g.font='12px monospace';g.fillText('СССР — КАНАДА',w/2,h-20)});
-  curtains(s,.6,1.5,-2.21,1.2,1.2,0,'#6a8a5a')}
+  curtains(s,.6,1.5,-2.21,1.2,1.2,0,'#6a8a5a');s.win=[.6,1.5,-2.23]}
  // ---- купе ----
  s=G3.sets.train;if(s){[-0.95,.95].forEach(a=>{B(s,a,.45,-1.1,.58,.05,1.86,'#ece9e0');B(s,a,.5,-1.92,.5,.1,.22,'#f6f4ee');B(s,a,1.86,-1.1,.6,.04,1.86,'#ece9e0')});
   [-.15,.15].forEach(x=>{C(s,x,.72,-1.95,.032,.028,.1,'#c8a03a',12);C(s,x,.73,-1.95,.03,.026,.085,'#b06a2a',12)});B(s,-.05,.721,-2.0,.22,.005,.16,'#ece6d6');
   curtains(s,0,1.35,-2.07,1.4,.9,0,'#8a2a2a');
   const fm=g3M('#ffffff',{map:g3FieldTex()});G3.trainWin=fm.map;G3.trainWinM=fm;const w=new T.Mesh(new T.PlaneGeometry(1.4,.9),fm);add(s,w,0,1.35,-2.085);
-  s.seats=[[-.7,-1.45,Math.PI/2],[.7,-1.45,-Math.PI/2],[-.7,-.8,Math.PI/2]];s.eye=1.2;s.heroOff=.2}}
+  s.win=[0,1.45,-2.08];s.seats=[[-.7,-1.45,Math.PI/2],[.7,-1.45,-Math.PI/2],[-.7,-.8,Math.PI/2]];s.eye=1.2;s.heroOff=.2}}
 
 // =====================================================================
 //  ТРАВА: густой газон вокруг игрока (одна отрисовка), не растёт на дорогах и под домами
@@ -4094,6 +4111,58 @@ function g3Grass(){const T=THREE;if(G3.grassM){G3.world.remove(G3.grassM);G3.gra
  im.frustumCulled=false;G3.world.add(im);G3.grassM=im;G3.grassMat=m;G3.grassTint=null}
 function g3GrassTick(t){if(!G3.grassM||!G3.grassU)return;G3.grassU.uT.value=t;G3.grassU.uCam.value.copy(G3.cam.position);G3.grassM.visible=!(G3.indoor&&s&&s.mode==='scene')&&G3.cam.position.y<40;
  const k=Math.max(0,Math.min(3,s&&typeof tod==='function'?tod():1));if(G3.grassTint!==k){G3.grassTint=k;G3.grassMat.color.set(['#e2d6c4','#ffffff','#e6b8a0','#3a4460'][k])}}
+
+// ---------------- папироса и дым ----------------
+function g3Cig(ch){const P=ch.userData.P;if(P.cig)return;const T=THREE;const g=new T.Group();
+ const paper=new T.Mesh(new T.CylinderGeometry(.0055,.0055,.05,8),g3CMat('cloth','#f2efe6'));paper.position.y=.025;
+ const tube=new T.Mesh(new T.CylinderGeometry(.0062,.0062,.055,8),g3CMat('cloth','#e8dcc0'));tube.position.y=-.027;
+ const tip=new T.Mesh(new T.SphereGeometry(.0062,8,6),new T.MeshStandardMaterial({color:'#5a2a10',emissive:'#ff5a1a',emissiveIntensity:1.2}));tip.position.y=.051;
+ g.add(paper,tube,tip);g.position.set(-.012,-.315,.045);g.rotation.set(Math.PI/2-.3,0,.25);P.elR.add(g);P.cig=g;P.cigTip=tip}
+function g3SmkInit(){if(G3.smk)return;const T=THREE;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(220,220,225,.55)');gr.addColorStop(1,'rgba(220,220,225,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);
+ const tx=new T.CanvasTexture(c);G3.smk=[];for(let i=0;i<70;i++){const m=new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,opacity:0,color:'#d8d8dc'});const sp=new T.Sprite(m);sp.visible=false;G3.scene.add(sp);G3.smk.push({sp,age:9,life:1,v:new T.Vector3()})}}
+function g3Puff(ch,n,fromTip){g3SmkInit();const P=ch.userData.P,T=THREE;const src=new T.Vector3();if(fromTip&&P.cigTip)P.cigTip.getWorldPosition(src);else{P.head.getWorldPosition(src);src.y+=.1*ch.userData.S;const f=new T.Vector3(Math.sin(ch.rotation.y+P.head.rotation.y),0,Math.cos(ch.rotation.y+P.head.rotation.y));src.addScaledVector(f,.12)}
+ for(let i=0;i<n;i++){const p=G3.smk.find(o=>o.age>=o.life);if(!p)return;p.age=0;p.life=fromTip?2.2:2.8;p.sp.position.copy(src);p.big=fromTip?.5:1;
+  if(fromTip)p.v.set((g3R()-.5)*.03,.14+g3R()*.08,(g3R()-.5)*.03);else{const a=ch.rotation.y+(g3R()-.5)*.6;p.v.set(Math.sin(a)*(.25+g3R()*.2),.05+g3R()*.08,Math.cos(a)*(.25+g3R()*.2))}p.sp.visible=true}}
+function g3SmokeTick(dt,t){if(!G3.smk)return;G3.smk.forEach(p=>{if(p.age>=p.life){if(p.sp.visible)p.sp.visible=false;return}p.age+=dt;const k=p.age/p.life;p.v.multiplyScalar(1-dt*.9);p.v.y+=dt*.05;p.v.x+=Math.sin(t*1.3+p.age*2)*dt*.02;p.sp.position.addScaledVector(p.v,dt);
+ const sz=(.03+k*.32)*p.big;p.sp.scale.set(sz,sz,1);p.sp.material.opacity=(k<.15?k/.15:1-((k-.15)/.85))*(p.big<1?.35:.45)})}
+// =====================================================================
+//  ДЕЙСТВИЯ ПО ТЕКСТУ: что описывает рассказчик — то персонажи и делают
+// =====================================================================
+const G3NAMES={father:['Отец','отец','Батя','батя'],mother:['Мама','мама','Мать','мать'],tanya:['Танька','Таня'],shama:['Шама'],mosol:['Мосол'],kaban:['Кабан'],shket:['Шкет'],lena:['Лена'],rustem:['Рустем','Рустэм'],gosha:['Гоша'],palych:['Палыч'],bizon:['Бизон'],sabirov:['Сабиров'],vadik:['Вадик'],raisa:['Раиса','Классная'],dinar:['Динар'],gvozd:['Гвоздь'],babka:['Старушка','Бабка','бабка','старушка'],zina:['Продавщица','продавщица','Тёть Зин'],dezh:['Дежурный','дежурный']};
+const G3VERB=[[/(бь[ёю]т|бьёт|ударя|удар(ил|ит)|врез[ау]л|пина|пнул|двинул|бьют)/i,'punch'],[/(толка|пиха|отталкива|толкнул)/i,'push'],[/(хвата|схватил|за ворот|за грудки|берёт тебя за)/i,'grab'],
+ [/(сме[её]тся|ржут|ржёт|хохоч|гогоч|засмеял)/i,'laugh'],[/(ухмыля|улыба|усмеха)/i,'smirk'],[/(сплёвыва|сплюнул|плюёт|сплёвывает)/i,'spit'],[/(кива|кивнул)/i,'nod'],[/(качает головой|мотает головой|качают головой)/i,'shake'],
+ [/(протягива)/i,'reach'],[/(разводит руками)/i,'shrug'],[/(обнима|обнял)/i,'hug'],[/(отворачива|отвернул)/i,'turn'],[/(подходит|подошёл|шагает к|делает шаг|приближа|обступают|надвига)/i,'step'],
+ [/(отходит|отступа|пятится|уходит|уходят|расступаются)/i,'back'],[/(садится|присаживается|сел )/i,'sit'],[/(встаёт|вста[её]т|поднимается)/i,'stand'],[/(сжимает кулаки|звереет|багровеет|орёт|кричит)/i,'angry'],[/(вздыха|опускает голову|молчит|смотрит в пол)/i,'sad']];
+function g3Narr(chunk,sp,t){const st=G3.stage;if(!st)return;const txt=String(chunk||'');const key=curId()+'|'+s.ci+'|'+txt.length;const acts=G3.actors.filter(a=>a.userData.key!=='hero');
+ if(st.narrK!==key){st.narrK=key;st.focusL=[];const isSpeech=/^\s*—/.test(txt)&&sp&&sp!=='hero';
+  // предложения рассказчика (без прямой речи)
+  const sents=txt.replace(/—[^—\n]*?(—|$)/g,m=>isSpeech?'':m).match(/[^.!?…]+[.!?…]*/g)||[];let last=st.lastAct&&acts.includes(st.lastAct)?st.lastAct:null;
+  sents.forEach(se=>{let subj=null,named=[];for(const a of acts){const nm=G3NAMES[a.userData.key.replace(/_in$|_w$/,'')]||[];for(const n of nm){const i=se.indexOf(n);if(i>=0){named.push([i,a]);break}}}
+   named.sort((x,y)=>x[0]-y[0]);named.forEach(([i,a])=>{if(!st.focusL.includes(a))st.focusL.push(a)});if(named.length)subj=named[0][1];else if(/^(Он|Она)(?![а-яё])/.test(se.trim())&&last)subj=last;
+   for(const[re,act]of G3VERB){if(!re.test(se))continue;const plural=/(ют|ут|ят|ат)(?![а-яё])/.test((se.match(re)||[''])[0])&&!named.length;const who=plural?acts:subj?[subj]:acts.length===1?acts:[];
+    who.forEach((a,j)=>g3DoAct(a,act,j));break}
+   if(subj)last=subj});
+  if(last)st.lastAct=last;st.focusT0=t}
+ // камера: по очереди на тех, о ком рассказ
+ if(st.focusL&&st.focusL.length&&!(sp&&acts.find(a=>a.userData.key===sp))){const n=st.focusL.length,per=Math.max(1.8,Math.min(2.6,(G3.lineDur||3)/n));const i=Math.min(n-1,Math.floor((t-st.focusT0)/per));st.focus=st.focusL[i]}else st.focus=null}
+function g3DoAct(a,act,j){const u=a.userData;u.act=act;u.actT=act==='step'||act==='back'?1.1:act==='laugh'||act==='angry'||act==='sad'||act==='smirk'?3:act==='grab'||act==='reach'||act==='hug'?2.6:1.4;u.actD=j*.25;
+ if(act==='punch'){u.punchN=2;u.punchD=j*.3}if(act==='sit')g3Pose(a,'sit');if(act==='stand'&&u.pose==='sit')u.pose=null}
+// применяется внутри анимации
+function g3ActPose(ch,T,dt,t){const u=ch.userData;if(!u.act)return;if(u.actD>0){u.actD-=dt;return}u.actT-=dt;const a=u.act;const cam=G3.cam.position;
+ if(u.actT<=0){u.act=null;if(u.emoA){u.emo=u.emoA0||'';u.emoA=0}return}
+ const toCam=()=>{const dx=cam.x-ch.position.x,dz=cam.z-ch.position.z,d=Math.hypot(dx,dz)||1;return[dx/d,dz/d,d]};
+ if(a==='punch'){if(!(u.punch>0)&&u.punchN>0){if(u.punchD>0)u.punchD-=dt;else{u.punch=.45;u.punchN--;u.punchD=.25;if(typeof CV!=='undefined'&&CV.shake&&ch.position.distanceTo(cam)<3.2)try{CV.shake()}catch(e){}}}}
+ else if(a==='push')Object.assign(T,{sLx:-1.25,sRx:-1.25,eL:-.25,eR:-.25,sLz:.05,sRz:.05,sp:.15});
+ else if(a==='grab')Object.assign(T,{sRx:-1.15,eR:-.55,sRz:-.12,sLx:-.4,eL:-1,sp:.1});
+ else if(a==='reach')Object.assign(T,{sRx:-1.0,eR:-.3,sRz:.02});
+ else if(a==='shrug')Object.assign(T,{sLz:.55,sRz:.55,eL:-1.3,eR:-1.3,sLx:-.25,sRx:-.25});
+ else if(a==='hug')Object.assign(T,{sLx:-1.1,sRx:-1.1,eL:-.9,eR:-.9,sLz:-.2,sRz:-.2});
+ else if(a==='spit'){const k=Math.max(0,Math.sin((1.4-u.actT)*5));T.hx+=.25*k;T.sp+=.08*k}
+ else if(a==='nod')T.hx+=Math.sin((1.4-u.actT)*9)*.18;
+ else if(a==='shake')T.hy+=Math.sin((1.4-u.actT)*10)*.3;
+ else if(a==='turn'){u.look=null;ch.rotation.y+=dt*2*(u.actT>1?1:0)}
+ else if(a==='step'||a==='back'){const[x,z,d]=toCam();const sp=a==='step'?(d>1.15?.55:0):-.6;ch.position.x+=x*sp*dt;ch.position.z+=z*sp*dt;u.walk=sp?1:0;if(u.actT<.05)u.walk=0}
+ else if(['laugh','angry','sad','smirk'].includes(a)){if(!u.emoA){u.emoA=1;u.emoA0=u.emo}u.emo=a==='smirk'?'':a;if(a==='smirk')T.m='smile'}}
 // =====================================================================
 //  ЖИЗНЬ: цветокоррекция, звук улицы, квартира, разговоры
 // =====================================================================
