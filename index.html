@@ -39,6 +39,11 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #roll.show{display:flex}
 #roll .panel{padding:18px 26px;text-align:center;min-width:240px}
 #roll .big{font-size:54px;line-height:1.1}
+/* карточка главы */
+#card{position:fixed;left:0;right:0;top:34%;z-index:12;text-align:center;pointer-events:none;opacity:0}
+#card div{display:inline-block;font:clamp(30px,7vw,58px) "Arial Black",Impact,Arial,sans-serif;text-transform:uppercase;color:#fff;background:var(--red);border:4px solid #000;box-shadow:7px 7px 0 #000;padding:4px 18px 8px;transform:rotate(-2deg)}
+#card small{display:block;margin-top:14px;font:italic 20px Georgia,serif;color:#fff;text-shadow:0 2px 6px #000}
+#card.on{animation:cardA 3.4s ease forwards}@keyframes cardA{0%{opacity:0;transform:scale(.9)}12%{opacity:1;transform:scale(1)}78%{opacity:1}100%{opacity:0}}
 /* главное меню */
 body:not(.play) #hud,body:not(.play) #place,body:not(.play) #help{display:none!important}
 #title{position:fixed;inset:0;z-index:30;display:flex;align-items:center;overflow:auto;background:linear-gradient(90deg,rgba(10,8,6,.92) 0%,rgba(10,8,6,.78) 38%,rgba(10,8,6,.15) 75%,rgba(10,8,6,0) 100%)}
@@ -116,6 +121,7 @@ body.touch #help{display:none}
 <div id="joy"><i></i></div><button id="act" class="panel cap">Гово&shy;рить</button>
 <div id="help">WASD — идти · Shift — бег · клик + мышь — смотреть · Esc — меню · E — говорить</div>
 <div id="cross"></div>
+<div id="card"></div>
 <button id="menub" class="panel cap" title="Меню">☰</button>
 <div id="modal"><div id="modalIn" class="panel"></div></div>
 <div id="title"><div class="tdots"></div><div class="tbox">
@@ -1360,7 +1366,7 @@ function camFollow(dt){const T=THREE,h=G.hero.position;let tgt,pos;
  const eye=FP()&&!G.track&&(G.mode==='walk'?!G.cin:!!(G.cin&&G.cin.eye));eyeVis(eye);
  if(eye){const hp=headW(G.hero),fw=V3(Math.sin(G.hero.rotation.y),0,Math.cos(G.hero.rotation.y));pos=hp.add(fw.multiplyScalar(.12));pos.y+=.04;if(!SET.bob&&G.mode==='walk')pos.y=h.y+1.62;
   if(G.mode==='walk'){const cp=Math.cos(G.fpP);tgt=pos.clone().add(V3(-Math.sin(G.yaw)*cp,Math.sin(G.fpP),-Math.cos(G.yaw)*cp).multiplyScalar(4))}
-  else{tgt=headW(G.cin.who).add(V3(0,-.05,0));const d=tgt.clone().sub(pos);G.yaw=Math.atan2(-d.x,-d.z);G.fpP=Math.atan2(d.y,Math.hypot(d.x,d.z))}
+  else{tgt=G.cin.pt?G.cin.pt.clone():headW(G.cin.who).add(V3(0,-.05,0));const d=tgt.clone().sub(pos);G.yaw=Math.atan2(-d.x,-d.z);G.fpP=Math.atan2(d.y,Math.hypot(d.x,d.z))}
   if(!G._ct||G._shot!=='eye'+G.mode){G._shot='eye'+G.mode;G._ct=G._ct||tgt.clone()}G._cp=pos.clone();G._ct.lerp(tgt,G.mode==='walk'?1:Math.min(1,dt*4));
   G.cam.position.copy(G._cp);if(G.shake>0){G.shake-=dt;G.cam.position.x+=(Math.random()-.5)*G.shake*.4;G.cam.position.y+=(Math.random()-.5)*G.shake*.4}G.cam.lookAt(G._ct);return}
  if(G.track&&G.track===G.hero&&Math.hypot(h.x-W.home.x,h.z-W.home.z)<5){const d=W.home.door;G.track=null;G._cp=null;G._shot='door';G.cin={pos:new T.Vector3(W.home.x+4.2,2.3,W.home.z+3),tgt:new T.Vector3(d[0],1.2,d[1])}}
@@ -1399,7 +1405,6 @@ function lifeTick(dt){const t=G.t;
 
 // ---------- триггеры ----------
 function nearTick(){const h=G.hero.position;let n=null;
- const sh=G.npc.shama;if(!s.f.met&&Math.hypot(h.x-sh.position.x,h.z-sh.position.z)<8.5){startScene('yard1');return}
  if(s.f.met&&!s.f.atHome){const e=W.home;if(Math.hypot(h.x-e.x,h.z-e.z)<3)n={t:'Войти в подъезд',fn:()=>goHome()}}
  if(!n&&!s.f.met){const b=G.npc.babka;if(Math.hypot(h.x-b.position.x,h.z-b.position.z)<2.4)n={t:'Поздороваться',fn:()=>say('babka',s.f.babkaHi?'— Иди, иди. Не мёрзни.':'— Новенький? Ты, сынок, через коробку не ходи. Там эти… стоят. Обойди лучше.',()=>{s.f.babkaHi=1})}}
  G.near=n;$('hint').textContent=n?(isTouch?n.t:'E — '+n.t):'';$('hint').classList.toggle('show',!!n&&!isTouch);$('act').classList.toggle('on',!!n);$('act').textContent=n?n.t:''}
@@ -1425,7 +1430,7 @@ function down(p){p.userData.pose='down';p.userData.look=null}
 function hatFall(p){const h=p.userData.P.hatG;if(!h||h.parent===G.scene)return;G.scene.attach(h);G.props.push({o:h,v:V3(-Math.sin(p.rotation.y)*1.6,2.2,-Math.cos(p.rotation.y)*1.6),r:V3(3,1,2)})}
 // камеры
 function eyeVis(e){if(G._eye===e)return;G._eye=e;G.hero.children.forEach(c=>c.visible=!e)}
-function eyeAt(p){G.track=null;G.cin={eye:1,who:p}}
+function eyeAt(p){G.track=null;G.cin=p.isVector3?{eye:1,pt:p}:{eye:1,who:p}}
 function camAt(pos,tgt){G.track=null;const key=pos.toArray().map(x=>x.toFixed(1)).join();if(G._shot!==key){G._shot=key;G._cp=null}G.cin={pos,tgt}}
 function camFace(p,dist){if(FP()&&p!==G.hero&&G.mode==='dlg'){eyeAt(p);return}const h=headW(p),f=V3(Math.sin(p.rotation.y),0,Math.cos(p.rotation.y)),sd=V3(f.z,0,-f.x),k=G.cam.aspect<1?1.3:1;camAt(h.clone().add(f.multiplyScalar((dist||1.5)*k)).add(sd.multiplyScalar(.35)).setY(h.y+.05),h.clone().setY(h.y-.08))}
 function camWide(c,dist,hgt){const k=G.cam.aspect<1?1.6:1,f=V3(Math.sin(G.yawCin||.7),0,Math.cos(G.yawCin||.7));camAt(c.clone().add(f.multiplyScalar((dist||7)*k)).setY(hgt||3.2),c.clone().setY(.9))}
@@ -1518,14 +1523,14 @@ const STG={
 };
 function tour(list,ms){list.forEach((k,i)=>later(i*ms,()=>{camFace(N(k),1.5);if(k==='pyaty')later(300,()=>doAct(N(k),'spit',.5))}))}
 
-function startScene(id){if(OUTS[id])markOut(id);G.picking=0;G.mode='dlg';$('toasts').innerHTML='';clearLater();s.f.met=1;s.cur=id;const sc=S[id];
+function startScene(id){if(OUTS[id])markOut(id);G.picking=0;G.mode='dlg';$('toasts').innerHTML='';clearLater();if(!INTRO.test(id))s.f.met=1;s.cur=id;const sc=S[id];
  const ch=chunks(V(sc.t)||''),chars=charsFor(id,null,s),ls=attrib(ch,chars),spk=ls.map(mainSp);
  G.dlg={id,sc,stage:STG[id],lines:ch.map((t,i)=>({who:spk[i],t,ls:ls[i]})),i:0,done:()=>{if(sc.fx)applyFx(sc.fx);showChoices(sc)}};
  if(sc.f)sc.f.forEach(f=>s.f[f]=1);if(sc.nick){s.nick=sc.nick}
  if(id==='yard1')stageGang();if(STG[id]&&STG[id].enter)STG[id].enter();showLine()}
-function stageGang(){const h=H(),g=G.gang,sh=N('shama');
- const dir=h.position.clone().sub(sh.position).setY(0);dir.z=Math.max(dir.z,Math.abs(dir.x)*.8+.5);dir.normalize();
- sh.position.set(g.x+dir.x*.5,0,g.z+dir.z*.5);
+function stageGang(){const h=H(),g=G.gang,sh=N('shama');const atBox=Math.hypot(sh.position.x-g.x,sh.position.z-g.z)<1.6;
+ const dir=h.position.clone().sub(sh.position).setY(0);if(atBox)dir.z=Math.max(dir.z,Math.abs(dir.x)*.8+.5);dir.normalize();
+ if(atBox)sh.position.set(g.x+dir.x*.5,0,g.z+dir.z*.5);else G.gang={x:sh.position.x,z:sh.position.z};
  const sk=N('shket');if(sk.userData.onBoard){sk.userData.onBoard=0;sk.userData.pose='stand';sk.position.y=0;sk.position.z=g.z-.1;}h.position.copy(sh.position.clone().add(dir.clone().multiplyScalar(2.1)));h.userData.walk=0;h.userData.goTo=null;
  GANG.forEach(k=>{const p=N(k);face(p,h);lookAt(p,h);p.userData.pose='stand'});
  face(h,sh);lookAt(h,sh,1.6);G.mid=h.position.clone().add(sh.position).multiplyScalar(.5);G.yawCin=Math.atan2(-dir.z,dir.x);shot('two')}
@@ -1555,7 +1560,7 @@ function hideDlg(){$('dlg').classList.remove('show');document.body.classList.rem
 function showChoices(sc){if(G.cin&&!G.cin.eye&&G.cam.aspect<1){G.cin={tgt:G.cin.tgt.clone().setY(G.cin.tgt.y-1.1),pos:G.cin.pos.clone().setY(G.cin.pos.y+.5)}}const cs=(V(sc.c)||[]).filter(c=>!c.req||c.req(s));const box=$('chs');box.innerHTML='';$('txt').querySelector('.more')?.remove();
  cs.forEach((c,i)=>{const b=document.createElement('button');b.className='ch';b.innerHTML=(isTouch?'':`<b>${i+1}.</b> `)+V(c.t).replace(/</g,'&lt;')+(c.roll?`<small>${(NM[c.roll.st]||c.roll.st).toUpperCase()} · шанс ${chance(c)}%</small>`:'');b.onclick=()=>pick(c);box.appendChild(b)})}
 function chance(c){const b=Math.floor((s[c.roll.st]||0)*(SC[c.roll.st]||1));return Math.max(5,Math.min(95,Math.round((21-(c.roll.dc-b))/20*100)))}
-function pick(c){if(G.picking)return;G.picking=1;$('chs').innerHTML='';clearLater();G.waiting=true;if(c.f)c.f.forEach(f=>s.f[f]=1);if(c.fx)applyFx(c.fx);hideDlg();
+function pick(c){if(G.picking)return;G.picking=1;G.lastPick=c.t||'';$('chs').innerHTML='';clearLater();G.waiting=true;if(c.f)c.f.forEach(f=>s.f[f]=1);if(c.fx)applyFx(c.fx);hideDlg();
  if(c.roll){const b=Math.floor((s[c.roll.st]||0)*(SC[c.roll.st]||1)),d=1+Math.floor(Math.random()*20),ok=d+b>=c.roll.dc,res=ok?c.roll.ok:c.roll.no;
   // до броска — движение: рывок с места или замах
   let pre=0;if(/run/.test(c.roll.ok)){startRun(ok);pre=1100}else{const h=H(),sh=N('shama'),d=h.position.clone().sub(sh.position).setY(0).normalize();goto(h,sh.position.x+d.x*.9,sh.position.z+d.z*.9,{sp:2.2,done:()=>face(h,sh)});setEmo(h,'angry');later(450,()=>doAct(h,'windup',1.2));camSide(h,sh);pre=1000}
@@ -1593,11 +1598,183 @@ function voice(t,ls){stopVoice();if(!AU.on)return;const tok=VTok;let q=[];try{q=
 
 // ---------- цикл ----------
 function loop(){requestAnimationFrame(loop);const now=performance.now();const dt=Math.min(.05,(now-(G.last||now))/1000);G.last=now;G.t+=dt;
- if(G.mode==='walk'){walkHero(dt);nearTick()}else if(G.hero.userData.walk&&G.mode!=='walk'){G.hero.userData.walk=Math.max(0,G.hero.userData.walk-dt*4)}
+ introTick(dt);if(G.mode==='walk'){walkHero(dt);nearTick()}else if(G.hero.userData.walk&&G.mode!=='walk'){G.hero.userData.walk=Math.max(0,G.hero.userData.walk-dt*4)}
  document.body.classList.toggle('nowalk',G.mode!=='walk');if(G.mode!=='walk'&&document.pointerLockElement)document.exitPointerLock();lifeTick(dt);camFollow(dt);render()}
 
-(async()=>{try{const T=await loadThree();window.THREE=T;init3D();setupPeople();hud();$('load').remove();G.mode='title';loop();bootMenu()}catch(e){$('load').textContent='Не загрузилось: '+e.message;console.error(e)}})();
+(async()=>{try{const T=await loadThree();window.THREE=T;init3D();setupPeople();buildBakery();hud();$('load').remove();G.mode='title';loop();bootMenu()}catch(e){$('load').textContent='Не загрузилось: '+e.message;console.error(e)}})();
 window.__G=G;window.__s=()=>s;
+// ===== Начало главы 1: поезд → приезд → двор или улица → булочная =====
+Object.assign(LOOK,{
+ mother:{n:'Мама',top:'#5a4a5e',pants:'#2a2626',boots:'#1e1a18',skin:'#e6c2a6',hair:'#5a3a22',hat:'kerchief',hatC:'#a04a3a',girl:1,coat:1},
+ father:{n:'Отец',top:'#4a4e44',pants:'#33332f',boots:'#1e1a18',skin:'#d8ad8c',hair:'#3a2a1a',hat:'',build:'norm',smoker:1},
+ tanya:{n:'Танька',top:'#b04a5a',pants:'#3a3440',boots:'#222',skin:'#f0cfb4',hair:'#a0703a',hat:'',kid:1,girl:1,braid:1,coat:1},
+ loader:{n:'Грузчик',top:'#3a4a5a',pants:'#2e2e34',boots:'#1e1a18',skin:'#d6a888',hair:'#333',hat:'knit',hatC:'#4a4a4a',build:'big'},
+ zina:{n:'Тётя Зина',top:'#f0ece2',pants:'#3a3030',boots:'#2a2420',skin:'#e8c0a0',hair:'#8a5a3a',hat:'kerchief',hatC:'#ffffff',girl:1,build:'big',coat:1},
+ qa:{n:'',top:'#4e3f34',pants:'#3a3030',boots:'#2a2420',skin:'#e2c0a6',hair:'#bbb',hat:'kerchief',hatC:'#5a6a8a',girl:1,coat:1,old:1},
+ qb:{n:'',top:'#3c3f45',pants:'#3a3a42',boots:'#1e1a18',skin:'#d8ad8c',hair:'#333',hat:'ushanka',hatC:'#2a2622',coat:1},
+ qc:{n:'',top:'#6a3a48',pants:'#2a2626',boots:'#1e1a18',skin:'#e6c2a6',hair:'#6b4a2b',hat:'fur',hatC:'#5a4a3a',girl:1,coat:1},
+ qd:{n:'',top:'#5a5040',pants:'#2a2a30',boots:'#1e1a18',skin:'#e0b898',hair:'#555',hat:'fedora',hatC:'#2a2a2a',coat:1,old:1},
+ qe:{n:'',top:'#4a5a4a',pants:'#2a2626',boots:'#1e1a18',skin:'#e8c4a6',hair:'#bbb',hat:'kerchief',hatC:'#8a3a3a',girl:1,coat:1,old:1}});
+const INTRO=/^(start|start_father|start_tanya|arrive)$/;
+const TY=-60;// поезд — под землёй, отдельная «комната»
+const BK={x:5.5,z:30,door:[5.5,32.6]};// булочная
+
+// ---------- карточка-заставка ----------
+function card(a,b){const el=$('card');el.innerHTML=`<div>${esc(a)}</div><small>${esc(b||'')}</small>`;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(G.cardT);G.cardT=setTimeout(()=>el.classList.remove('on'),3500)}
+function place(a,b){$('place').innerHTML=`<b>${esc(a)}</b>${esc(b)}`}
+function eyeOr(p,fn){if(FP())eyeAt(p);else fn()}
+
+// ---------- поезд ----------
+function buildTrain(){if(G.train)return;const T=THREE,g=new T.Group();g.position.set(0,TY,0);G.scene.add(g);G.train=g;const P={parent:g,cast:false};
+ const wall=wM('#b8a27a'),wood=wM('#7a4a2a'),red=wM('#6a2626'),cream=wM('#e8e0cc');
+ const room=(cx,len,door)=>{box(cx,-.05,0,len,.05,2.3,wM('#5a4030'),P);box(cx,2.4,0,len,.05,2.3,cream,P);
+  [-1,1].forEach(sd=>box(cx+sd*(len/2+.03),0,0,.06,2.4,2.3,wall,P));
+  box(cx,0,1.15,len,2.4,.06,door||wood,P);
+  // окно в наружной стене
+  box(cx,0,-1.15,len,.95,.06,wall,P);box(cx,1.75,-1.15,len,.65,.06,wall,P);const ww=Math.min(1.1,len-.6);[-1,1].forEach(sd=>box(cx+sd*(ww/2+(len-ww)/4),.95,-1.15,(len-ww)/2,.8,.06,wall,P));
+  const gl=addMesh(new T.PlaneGeometry(ww,.8),new T.MeshBasicMaterial({color:'#bcd0e0',transparent:true,opacity:.12,depthWrite:false}),cx,1.35,-1.12,P);return ww};
+ // купе: x∈[-1.05,1.05]
+ room(0,2.1);
+ [-1,1].forEach(sd=>{box(sd*.74,0,0,.6,.45,2.2,wood,P);box(sd*.74,.45,.02,.58,.1,2.14,red,P);box(sd*.74,1.55,.1,.6,.08,1.9,wood,P);box(sd*.74,1.63,.1,.56,.08,1.86,red,P);
+  addMesh(new T.PlaneGeometry(.16,.8),wM('#8a3a2a',{side:T.DoubleSide}),sd*.62,1.35,-1.1,P)});
+ box(0,.72,-.95,.62,.05,.36,wood,P);
+ [[-.12,-.9],[.12,-.95]].forEach(([x,z])=>{addMesh(new T.CylinderGeometry(.035,.03,.1,10),wM('#9a8a5a'),x,.82,z,P);addMesh(new T.CylinderGeometry(.03,.028,.09,10),wM('#7a3a1a'),x,.84,z,P)});
+ addMesh(new T.BoxGeometry(.3,.05,.12),new T.MeshBasicMaterial({color:'#fff4cc'}),0,2.36,0,P);
+ const L=new T.PointLight('#ffd9a0',4,6,1.4);L.position.set(0,2.1,0);g.add(L);
+ // тамбур рядом, за перегородкой
+ room(3.4,1.9,wM('#5a5a52'));const L2=new T.PointLight('#e8f0ff',2.2,4,1.6);L2.position.set(3.4,2.1,0);g.add(L2);
+ // снаружи: поле, столбы, деревья, огни
+ const out=new T.Group();g.add(out);G.trainOut=[];
+ const gr=G.trainGr=addMesh(new T.PlaneGeometry(600,80),wM('#e8ecef'),0,-1.2,-41,{parent:out,cast:false});gr.rotation.x=-Math.PI/2;
+ const bd=G.trainBd=addMesh(new T.PlaneGeometry(600,40),new T.MeshBasicMaterial({color:'#7d8ba0',fog:false}),0,8,-80,{parent:out,cast:false});
+ const pm=wM('#3a3a36');for(let i=0;i<16;i++){const m=addMesh(new T.CylinderGeometry(.09,.11,7,6),pm,-150+i*20,2.3,-4.5,{parent:out,cast:false});G.trainOut.push([m,1]);
+  const c=addMesh(new T.BoxGeometry(.06,.06,1.4),pm,-150+i*20,5.4,-4.5,{parent:out,cast:false});G.trainOut.push([c,1])}
+ for(let i=0;i<46;i++){const z=-9-Math.random()*45,x=-150+Math.random()*300,h=3+Math.random()*5,birch=Math.random()<.5;
+  const t=addMesh(new T.CylinderGeometry(.08,.14,h,5),wM(birch?'#e8e4dc':'#3a2e24'),x,h/2-1.2,z,{parent:out,cast:false});G.trainOut.push([t,1]);
+  if(!birch){const k=addMesh(new T.ConeGeometry(1.2,h*.8,6),wM('#2e3a30'),x,h*.55-1.2,z,{parent:out,cast:false});G.trainOut.push([k,1])}}
+ G.kazanLights=new T.Group();out.add(G.kazanLights);G.kazanLights.visible=false;const lm=new T.MeshBasicMaterial({color:'#ffd27a',fog:false});
+ for(let i=0;i<90;i++){const m=new T.Mesh(new T.BoxGeometry(1.1,.7,.1),lm);m.position.set(-120+Math.random()*240,-.6+Math.random()*4,-55-Math.random()*15);G.kazanLights.add(m)}
+ // семья
+ const h=H();G.heroHome=h.position.clone();h.position.set(-.74,TY+.12,-.5);h.rotation.y=Math.PI/2;h.userData.pose='sit';h.userData.look=null;h.userData.P.hatG.visible=false;
+ const ta=spawn('tanya',-.74,0,Math.PI/2,{pose:'sit'});ta.position.set(-.74,TY+.12,.12);ta.rotation.z=-.28;setEmo(ta,'blink');ta.userData.sleep=1;
+ const mo=spawn('mother',.74,0,-Math.PI/2,{pose:'sit'});mo.position.set(.74,TY+.12,-.45);mo.userData.look=V3(0,TY+1.3,-3);mo.userData.P.hatG.visible=false;setEmo(mo,'sad');
+ const fa=spawn('father',3.9,0,Math.PI,{});fa.position.set(3.85,TY,-.55);fa.rotation.y=Math.PI*.9;fa.userData.look=V3(3.4,TY+1.4,-4);
+ const cig=new T.Group();addMesh(new T.CylinderGeometry(.006,.006,.08,5),wM('#f4f0e6'),0,-.02,.03,{parent:cig,cast:false}).rotation.x=Math.PI/2;addMesh(new T.SphereGeometry(.008,5,4),new T.MeshBasicMaterial({color:'#ff6a2a'}),0,-.02,.075,{parent:cig,cast:false});propTo(fa,'R',cig);fa.userData.cig=cig;
+ G.sun.castShadow=false;G.sun.intensity=.7;G.puffs=[]}
+function leaveTrain(){if(!G.train)return;G.scene.remove(G.train);G.train=null;['tanya','mother','father'].forEach(k=>{const p=N(k);p.position.y=0;p.rotation.z=0;p.userData.sleep=0});G.sun.castShadow=true;G.sun.intensity=2.1;H().userData.P.hatG.visible=true;H().position.y=0}
+function trainTick(dt){if(!G.train)return;for(const[m]of G.trainOut){m.position.x-=dt*24;if(m.position.x<-150)m.position.x+=300}
+ // лёгкое покачивание вагона
+ G.train.position.y=TY+Math.sin(G.t*9)*.006;
+ const fa=N('father');if(fa&&fa.visible&&fa.userData.cig){fa.userData.pt=(fa.userData.pt||0)-dt;if(fa.userData.pt<0){fa.userData.pt=.35;const v=V3();fa.userData.cig.getWorldPosition(v);const m=new THREE.Mesh(G.puffG||(G.puffG=new THREE.SphereGeometry(.04,6,5)),new THREE.MeshBasicMaterial({color:'#d8d8d4',transparent:true,opacity:.5,depthWrite:false}));m.position.copy(v);G.scene.add(m);G.puffs.push({m,l:2.4})}}
+ G.puffs=G.puffs.filter(q=>{q.l-=dt;q.m.position.y+=dt*.22;q.m.position.x+=dt*.05;q.m.scale.multiplyScalar(1+dt*.9);q.m.material.opacity=Math.max(0,q.l/2.4*.45);if(q.l<=0){G.scene.remove(q.m);return false}return true})}
+const TW_=()=>V3(0,TY+1.35,-6);// куда смотреть в окно
+STG.start={enter(){},lines:[
+ [/Поезд тащится/,()=>{camAt(V3(.55,TY+1.9,1.0),V3(-.35,TY+.9,-.7));return 600}],
+ [/Тебе пятнадцать/,()=>{camAt(V3(.35,TY+1.15,-.95),V3(-.45,TY+.6,-.4))}],
+ [/Теперь всего этого нет/,()=>{eyeOr(TW_(),()=>camAt(V3(-.2,TY+1.5,.8),V3(0,TY+1.3,-1.5)))}],
+ [/Танька, девять лет/,()=>{const ta=N('tanya'),mo=N('mother');camAt(V3(.35,TY+1.3,-.2),V3(-.74,TY+.95,-.2));later(2600,()=>eyeOr(mo,()=>camFace(mo,1.3)))}]]};
+STG.start_father={enter(){const h=H();h.userData.pose='stand';h.position.set(3.05,TY,.45);h.rotation.y=Math.PI*.8;const fa=N('father');lookAt(fa,h,TY+1.4);face(h,fa)},lines:[
+ [/мнёт папиросу/,()=>{const fa=N('father');doAct(fa,'smoke',2.4);eyeOr(fa,()=>camFace(fa,1.1));return 400}],
+ [/затягивается/,()=>{const fa=N('father');doAct(fa,'smoke',2.2);fa.userData.look=V3(3.4,TY+1.4,-4);eyeOr(fa,()=>camAt(V3(2.75,TY+1.6,.2),V3(3.7,TY+1.3,-.8)))}],
+ [/Запомни/,()=>{const fa=N('father');lookAt(fa,H(),TY+1.4)}],
+ [/тогда ещё не знал/,()=>{eyeOr(V3(3.4,TY+1.3,-6),()=>camAt(V3(3.1,TY+1.5,.6),V3(3.4,TY+1.2,-3)))}]]};
+STG.start_tanya={enter(){},lines:[
+ [/Танька визжит/,()=>{const h=H(),ta=N('tanya'),mo=N('mother'),fa=N('father');doAct(h,'reach',1.2);later(500,()=>{ta.rotation.z=0;ta.userData.sleep=0;setEmo(ta,'laugh');doAct(mo,'shout',1);setEmo(mo,'angry');lookAt(mo,ta,TY+1.0)});
+   fa.position.set(.15,TY,.8);fa.rotation.y=Math.PI;fa.userData.look=null;lookAt(fa,ta,TY+1.0);later(900,()=>{setEmo(fa,'laugh');setEmo(mo,'smirk')});camAt(V3(.6,TY+1.85,-.85),V3(-.4,TY+.9,.3));return 1500}],
+ [/обнимает тебя/,()=>{const ta=N('tanya');doAct(ta,'grab',3);lookAt(ta,H(),TY+1.25);eyeOr(ta,()=>camFace(ta,.9))}],
+ [/не задумываясь/,()=>{setEmo(N('tanya'),'smirk');eyeOr(TW_(),()=>camAt(V3(-.2,TY+1.5,.8),V3(0,TY+1.3,-1.5)))}]]};
+
+// ---------- приезд ----------
+function buildArrive(){if(G.truck)return;const T=THREE,h=W.home,g=new T.Group();g.position.set(h.x+6.2,0,h.z-4.2);g.rotation.y=Math.PI/2;W.root.add(g);G.truck=g;const P={parent:g};
+ box(0,.55,2.6,2.2,1.6,1.6,wM('#3a5a6a'),P);box(0,1.4,3.2,2.0,.7,.06,wM('#33414c'),P);box(0,.4,-.6,2.3,.2,4.6,wM('#2a2a2a'),P);
+ [[-1.12,0],[1.12,0]].forEach(([x])=>box(x,.6,-.6,.08,.7,4.6,wM('#6a5a3a'),P));box(0,.6,1.67,2.3,.7,.08,wM('#6a5a3a'),P);
+ [[-.5,-.2,'#7a4a2a',.9],[.4,.6,'#8a6a4a',.7],[.3,-1.6,'#5a4a3a',1.1]].forEach(([x,z,c,s])=>box(x,.6,z,.8*s,.9*s,.7*s,wM(c),P));
+ [[-1.05,2.3],[1.05,2.3],[-1.05,-1.9],[1.05,-1.9]].forEach(([x,z])=>{const w=addMesh(new T.CylinderGeometry(.45,.45,.3,12),wM('#1a1a1a'),x,.45,z,P);w.rotation.z=Math.PI/2});
+ solid(h.x+3.8,h.z-5.5,h.x+8.8,h.z-2.9);
+ // шкаф, который носят
+ if(!N('loader'))spawn('loader',h.x+5.3,h.z-3.8,0,{});
+ G.wardrobe=addMesh(new T.BoxGeometry(1.9,.55,.75),wM('#6a3a22'),0,0,0,{parent:G.scene});G.wardrobe.visible=false;
+ G.carry={st:0,t:0}}
+function carryTick(dt){const c=G.carry;if(!c||!G.truck)return;const fa=N('father'),ld=N('loader'),h=W.home;if(!fa||!ld||G.train)return;
+ const A=[h.x+3.6,h.z-3.4],B=[h.x-.6,h.z-.2];
+ if(c.st===0){c.st=1;[fa,ld].forEach((p,i)=>{p.visible=true;p.userData.goTo=null;p.position.set(A[0]+i*1.7,0,A[1]-i*.4);});G.wardrobe.visible=true;[fa,ld].forEach(p=>doAct(p,'grab',60));
+  goto(fa,B[0],B[1],{sp:.9,done:()=>{c.st=2;c.t=1.4;[fa,ld].forEach(p=>{p.visible=false;doAct(p,'grab',.01)});G.wardrobe.visible=false}});goto(ld,B[0]+1.5,B[1]-.2,{sp:.9})}
+ if(c.st===1&&G.wardrobe.visible){const a=V3(),b=V3();fa.userData.P.handR.getWorldPosition(a);ld.userData.P.handL.getWorldPosition(b);G.wardrobe.position.copy(a.add(b).multiplyScalar(.5)).setY(1.0);G.wardrobe.rotation.y=Math.atan2(fa.position.x-ld.position.x,fa.position.z-ld.position.z)+Math.PI/2}
+ if(c.st===2){c.t-=dt;if(c.t<0){c.st=3;[fa,ld].forEach(p=>{p.visible=true;p.position.set(B[0]+.3,0,B[1]);});goto(fa,A[0],A[1],{sp:1.2,done:()=>{c.t=1.5;c.st=4}});goto(ld,A[0]+1.7,A[1]-.4,{sp:1.2})}}
+ if(c.st===4){c.t-=dt;if(c.t<0)c.st=0}}
+STG.arrive={enter(){
+  leaveTrain();buildArrive();card('Казань','Ноябрь 1978');place('Казань, Теплоконтроль','Ноябрь 1978 · день');
+  const h=H(),hm=W.home;h.userData.pose='stand';h.position.set(hm.x+1.4,0,hm.z+1.6);
+  const mo=N('mother'),ta=N('tanya');mo.userData.pose='stand';ta.userData.pose='stand';mo.position.set(hm.x+2.2,0,hm.z+2.6);ta.position.set(hm.x+2.9,0,hm.z+3.2);mo.userData.P.hatG.visible=true;
+  face(h,mo);face(mo,h);lookAt(mo,h);face(ta,h);setEmo(ta,'neutral');setEmo(mo,'neutral');
+  N('father').userData.cig&&(N('father').userData.cig.visible=false);N('father').userData.look=null;G.carry={st:0,t:0};
+  // банда на корточках у коробки
+  ['shama','mosol','kaban','pyaty'].forEach(k=>{N(k).userData.pose='squat';lookAt(N(k),G.truck)});G.yawCin=2.4},lines:[
+ [/мокрым снегом/,()=>{camAt(V3(-14,15,26),V3(-22,2,-6));return 700}],
+ [/таскают шкаф/,()=>{const hm=W.home;camAt(V3(hm.x+9,2.6,hm.z+3),V3(hm.x+2,1.1,hm.z-2.2));later(2600,()=>{const mo=N('mother'),h=H();doAct(mo,'give',1.6);later(600,()=>doAct(h,'grab',1));eyeOr(mo,()=>camFace(mo,1.4))})}],
+ [/Из окна видно двор/,()=>{const w=V3(-45.9,10.6,W.home.z+3.2);windowView(true);camAt(w,V3(G.gang.x,.8,G.gang.z));return 300}],
+ [/Смотрят на тебя/,()=>{const w=V3(-45.9,10.6,W.home.z+3.2),g=V3(G.gang.x,.9,G.gang.z);GANG.forEach(k=>{lookAt(N(k),w,10);setEmo(N(k),'neutral')});camAt(w.clone(),g.clone().setY(1.0));zoom(16)}]]};
+function zoom(f){G.cam.fov=f||55;G.cam.updateProjectionMatrix()}
+
+// ---------- булочная ----------
+function buildBakery(){const T=THREE,g=new T.Group();g.position.set(BK.x,0,BK.z);W.root.add(g);const P={parent:g,cast:false};const wl=wM('#d8c8a8'),wd=wM('#6a4a2a');
+ const w=7,d=5,hh=3;box(0,-.0,0,w,.04,d,wM('#8a7a6a'),P);box(0,hh,0,w+.3,.15,d+.3,wM('#3a3a3a'),P);{const c=addMesh(new T.PlaneGeometry(w-.2,d-.2),wM('#efe8d8'),0,hh-.02,0,P);c.rotation.x=Math.PI/2}box(0,hh+.15,0,w+.2,.12,d+.2,wM('#f2f4f6'),P);
+ box(0,0,-d/2,w,hh,.15,wl,P);[-1,1].forEach(sd=>box(sd*w/2,0,0,.15,hh,d,wl,P));
+ // фасад с дверью и витринами
+ box(-2.4,0,d/2,2.2,hh,.15,wl,P);box(2.4,0,d/2,2.2,hh,.15,wl,P);box(0,2.2,d/2,2.6,.8,.15,wl,P);box(-.95,0,d/2,.7,2.2,.15,wl,P);box(.95,0,d/2,.7,2.2,.15,wl,P);
+ [-2.4,2.4].forEach(x=>{box(x,0,d/2+.01,1.6,.9,.17,wl,P);addMesh(new T.PlaneGeometry(1.5,1.1),new T.MeshLambertMaterial({color:'#9ab0c0',transparent:true,opacity:.6}),x,1.5,d/2+.09,P)});
+ addMesh(new T.PlaneGeometry(3.4,.6),new T.MeshLambertMaterial({map:signTex('БУЛОЧНАЯ · ХЛЕБ','#8a3a2a','#fff4d8')}),0,2.6,d/2+.09,P);
+ // прилавок, полки, хлеб
+ box(.6,0,-1.3,4.6,1.0,.6,wd,P);box(.6,1.0,-1.3,4.7,.06,.7,wM('#c8c0b0'),P);
+ for(let r=0;r<3;r++){box(.6,.7+r*.6,-2.3,5,.05,.35,wd,P);for(let i=0;i<9;i++){const l=addMesh(new T.CapsuleGeometry(.07,.2,4,8),wM(i%3?'#b07a3a':'#4a3020'),-1.6+i*.55,.83+r*.6,-2.3,P);l.rotation.z=Math.PI/2}}
+ const L=new T.PointLight('#fff0d0',3,9,1.3);L.position.set(0,2.6,0);g.add(L);
+ const x=BK.x,z=BK.z;solid(x-w/2-.1,z-d/2-.1,x+w/2+.1,z-d/2+.1);solid(x-w/2-.1,z-d/2,x-w/2+.1,z+d/2);solid(x+w/2-.1,z-d/2,x+w/2+.1,z+d/2);
+ solid(x-w/2,z+d/2-.1,x-.6,z+d/2+.1);solid(x+.6,z+d/2-.1,x+w/2,z+d/2+.1);solid(x-1.7,z-1.65,x+2.95,z-.95);
+ // маркер цели
+ G.marker=new T.Mesh(new T.ConeGeometry(.35,.7,4),new T.MeshBasicMaterial({color:'#f2c230',fog:false}));G.marker.rotation.x=Math.PI;G.marker.position.set(BK.door[0],4.2,BK.door[1]+.3);G.scene.add(G.marker);G.marker.visible=false;
+ // очередь и продавщица
+ const zi=spawn('zina',x+.6,z-1.95,0,{});lookAt(zi,V3(x,1.5,z+1));
+ const Q=[[x+.4,z-.55],[x-.3,z-.05],[x-1.1,z+.35],[x-1.9,z+.75],[x-2.4,z+1.45]];G.queue=['qa','qb','qc','qd','qe'].map((k,i)=>{const p=spawn(k,Q[i][0],Q[i][1],0,{pose:i===4?'stand':'stand'});face(p,V3(x+.6,0,z-1.3));return p});
+ G.queueEnd=[x-2.2,z+2.0]}
+STG.street1={enter(){const h=H();G.marker.visible=false;place('Булочная на углу','Ноябрь 1978 · день');h.userData.goTo=null;h.position.set(G.queueEnd[0],0,G.queueEnd[1]);face(h,G.queue[4]);
+  GANG.forEach((k,i)=>{const p=N(k);p.userData.goTo=null;p.userData.pose='stand';p.userData.onBoard=0;p.position.set(BK.door[0]+(i%2?.6:-.6),0,BK.door[1]+2.5+i*.7);p.visible=true;p.userData.look=null})},lines:[
+ [/обходишь дом/,()=>{const zi=N('zina');eyeOr(zi,()=>camAt(V3(BK.x-2.8,2.2,BK.z+2.1),V3(BK.x+.6,1.2,BK.z-1.6)))}],
+ [/Дверь хлопает/,()=>{thud();const c=[BK.x+.9,BK.z-.6];GANG.forEach((k,i)=>later(i*260,()=>{const p=N(k);route(p,[[BK.door[0],BK.door[1]+.3],[BK.door[0],BK.door[1]-1.2],[c[0]+(i%3)*.6-.3,c[1]+Math.floor(i/3)*.8+.2]],{sp:1.6},()=>{face(p,N('zina'))})}));
+   eyeOr(V3(BK.door[0],1.5,BK.door[1]),()=>camAt(V3(BK.x-2.6,2.1,BK.z-1.2),V3(BK.door[0],1.2,BK.door[1])));later(1900,()=>eyeOr(N('shama'),()=>camFace(N('shama'),1.6)));return 2600}],
+ [/кидает продавщице/,()=>{const sh=N('shama');face(sh,N('zina'));doAct(sh,'throw',.7);eyeOr(sh,()=>camAt(V3(BK.x-.8,1.7,BK.z+.3),V3(BK.x+.9,1.2,BK.z-1.2)))}],
+ [/Продавщица молча/,()=>{const zi=N('zina'),sh=N('shama');doAct(zi,'give',1.4);later(500,()=>doAct(sh,'grab',1));eyeOr(zi,()=>camFace(zi,1.6));later(1800,()=>{const q=G.queue[3];q.userData.look=V3(q.position.x,0,q.position.z+.5);eyeOr(q,()=>camFace(q,1.3))})}]]};
+STG.street2={enter(){const h=H(),d=BK.door;fadeTo(700,()=>{h.position.set(d[0]+.2,0,d[1]+1.4);h.rotation.y=0;
+   if(!G.loaf){G.loaf=new THREE.Mesh(new THREE.CapsuleGeometry(.06,.22,4,8),wM('#b07a3a'));G.loaf.rotation.z=1.4;propTo(h,'L',G.loaf)}
+   const c=V3(d[0]+.2,0,d[1]+3.4);const arc=[-1.1,-.55,0,.55,1.1],ord=['mosol','shket','shama','kaban','pyaty'];
+   ord.forEach((k,i)=>{const p=N(k);p.userData.goTo=null;const a=arc[i];p.position.set(h.position.x+Math.sin(a)*1.9,0,h.position.z+Math.cos(a)*1.9);face(p,h);lookAt(p,h);setEmo(p,'smirk')});
+   const sh=N('shama');G.gang={x:sh.position.x,z:sh.position.z};face(h,sh);lookAt(h,sh,1.6);G.mid=h.position.clone().add(sh.position).multiplyScalar(.5);G.yawCin=Math.PI/2;camWide(G.mid,5,2.4)});return},lines:[
+ [/покупаешь хлеб/,()=>{return 900}],
+ [/обступают тебя полукругом/,()=>{tour(['shama','mosol','kaban','shket','pyaty'],1100)}]]};
+
+// ---------- поток ----------
+function go(id){
+ if(INTRO.test(s.cur||'')&&id==='arrive'&&G.train){// смотреть в окно — огни Казани
+  if(s.cur==='start_tanya'||/окно/.test(G.lastPick||'')){G.kazanLights.visible=true;G.trainBd.material.color.set('#2e3648');G.trainGr.material.color.set('#8a909a')}G.mode='dlg';hideDlg();eyeOr(TW_(),()=>camAt(V3(-.2,TY+1.5,.8),V3(0,TY+1.3,-1.5)));
+  later(2600,()=>fadeTo(800,()=>startScene('arrive')));return}
+ if(G.train&&(id==='start_father'||id==='start_tanya')){if(id==='start_father'){fadeTo(600,()=>startScene(id))}else startScene(id);return}
+ if(s.cur==='arrive'&&(id==='yard1'||id==='street1')){beginWalk(id==='yard1'?'yard':'street');return}
+ if(!id||id==='home1'){if(s.f.escaped){windowView(false);goHome()}else afterYard();return}if(!S[id]){afterYard();return}startScene(id)}
+function beginWalk(route){zoom();s.f.route=route;windowView(false);hideDlg();clearLater();G.picking=0;G.waiting=false;G.cin=null;G.track=null;G._cp=null;G._shot=null;
+ const h=H(),hm=W.home;h.position.set(hm.x+1.6,0,hm.z+.4);h.rotation.y=Math.PI/2;G.yaw=h.rotation.y-Math.PI;G.fpP=-.05;
+ GANG.forEach(k=>{N(k).userData.look=null});G.marker.visible=true;G.mode='walk';place('Двор у хоккейной коробки','Ноябрь 1978 · день');
+ // мама с Танькой уходят в подъезд
+ const mo=N('mother'),ta=N('tanya');[mo,ta].forEach((p,i)=>later(1500+i*500,()=>goto(p,hm.door[0]+.4,hm.door[1],{sp:1.1,done:()=>{p.visible=false}})));
+ toast(route==='yard'?'Купи хлеб. Булочная — за двором, у дороги.':'Обойди дом по улице — к булочной у дороги.','p')}
+function startIntro(){G.started=1;$('title').style.display='none';document.body.classList.add('play');document.body.classList.toggle('fp',FP());wind();
+ buildTrain();G.mode='cut';camAt(V3(.55,TY+1.9,1.0),V3(-.35,TY+.9,-.7));place('Поезд Волгоград — Казань','Ноябрь 1978');card('Этап I · Глава 1','Новенький');later(3300,()=>startScene('start'))}
+// перехват: банда сама идёт к тебе, если идёшь через двор
+function introTick(dt){trainTick(dt);carryTick(dt);if(G.marker&&G.marker.visible){G.marker.position.y=4.2+Math.sin(G.t*3)*.25;G.marker.rotation.y+=dt*2}
+ if(G.mode!=='walk'||s.f.met||!s.f.route)return;const h=H().position,sh=N('shama'),d=Math.hypot(h.x-sh.position.x,h.z-sh.position.z),db=Math.hypot(h.x-BK.door[0],h.z-BK.door[1]);
+ if(!G.icpt&&(d<16||(s.f.route==='yard'&&db<9))){G.icpt=1;whistle();const sk=N('shket');if(sk.userData.onBoard){sk.userData.onBoard=0;sk.position.y=0;sk.position.z=G.gang.z-.1}
+  GANG.forEach(k=>{const p=N(k);p.userData.pose='stand';setEmo(p,'smirk');lookAt(p,H())})}
+ if(G.icpt){G.icT=(G.icT||0)-dt;if(G.icT<0){G.icT=.4;GANG.forEach((k,i)=>{const p=N(k),a=(i-2)*.5,r=k==='shama'?1.6:2.3,f=Math.atan2(sh.position.x-h.x,sh.position.z-h.z);goto(p,h.x+Math.sin(f+a)*r,h.z+Math.cos(f+a)*r,{sp:k==='shama'?2.4:2.8,done:()=>{face(p,H())}})})}
+  if(d<3.2){G.icpt=0;GANG.forEach(k=>N(k).userData.goTo=null);startScene('yard1')}return}
+ if(s.f.route==='street'&&db<1.6)startScene('street1')}
 // ===== главное меню, пауза, настройки, сохранение =====
 if(!SET.view)SET.view='fp';if(!SET.sens)SET.sens=1;if(SET.bob==null)SET.bob=1;
 const AU={on:SET.voice!==0,auto:false,a:null};
@@ -1633,7 +1810,7 @@ function titleBtns(){const sv=loadGame(),n=Object.keys(getOuts()).length;let h='
  <div class="mrow"><button class="mb" onclick="sponsors()">🤝 Спонсоры</button><a class="mb tg" href="${TG_URL}" target="_blank" rel="noopener">✈ ${TG_NAME}</a></div>`;
  $('tbtns').innerHTML=h}
 function restart(mode){sessionStorage.setItem('kf3_go',mode);location.reload()}
-function newGame(){closeM();if(G.started){try{localStorage.removeItem(SAVE_KEY)}catch(e){}restart('new');return}try{localStorage.removeItem(SAVE_KEY)}catch(e){}startPlay();toast('Иди к своему подъезду. Двор — через коробку.','p')}
+function newGame(){closeM();if(G.started){try{localStorage.removeItem(SAVE_KEY)}catch(e){}restart('new');return}try{localStorage.removeItem(SAVE_KEY)}catch(e){}startIntro()}
 function cont(){closeM();const sv=loadGame();if(!sv){newGame();return}if(G.started){restart('cont');return}
  Object.assign(s,sv.s);const h=G.hero;
  if(s.f.treniki)setPants(h,'#26346e');else if(s.f.longjohns)setPants(h,'#cfc8b8');h.userData.limp=s.hp<75;
