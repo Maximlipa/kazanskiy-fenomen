@@ -3626,7 +3626,7 @@ function cont(){closeM();const sv=loadGame();if(!sv){newGame();return}if(G.start
  if(s.f.met){const sk=G.npc.shket;sk.userData.onBoard=0;sk.position.y=0;GANG.forEach(k=>{const p=G.npc[k],hm=G.homeSpot[k];p.position.set(hm[0],0,hm[1]);p.rotation.y=hm[2];p.userData.pose=k==='shama'||k==='mosol'?'pockets':'stand';setEmo(p,'smirk')})}
  G.started=1;$('title').style.display='none';document.body.classList.add('play');document.body.classList.toggle('fp',FP());wind();
  if(!s.cg){if(!s.f.met){newGame();return}s.cur='y_honest';s.loc='yard';G.set='yard';if(sv.pos)h.position.set(sv.pos[0],0,sv.pos[1]);cgo('home1');return}
- if(s.goal){const g=s.goal;if(sv.pos)h.position.set(sv.pos[0],0,sv.pos[1]);G.set=null;walkTo(g.id,g.node,g.set,false,s.loc)}else{useSet(s.set||'yard');tod();startScene(s.cur)}}
+ if(s.stage===2)ageUp();if(s.goal){const g=s.goal;if(sv.pos)h.position.set(sv.pos[0],0,sv.pos[1]);G.set=null;walkTo(g.id,g.node,g.set,false,s.loc)}else{useSet(s.set||'yard');tod();startScene(s.cur)}}
 
 // ---------- остановка и указатели во дворе ----------
 function campProps(){const g=new THREE.Group();W.root.add(g);const{B,C,TX,PL}=mk(g);
@@ -3642,10 +3642,33 @@ function campProps(){const g=new THREE.Group();W.root.add(g);const{B,C,TX,PL}=mk
 function startStage2(keep){closeM();delete $('modal').dataset.lock;
  if(G.started&&!keep){sessionStorage.setItem('kf3_go','s2');location.reload();return}
  if(!keep){const sv=loadGame();if(sv&&sv.s&&/^(s1_end|c7|grad)/.test(sv.s.cur||''))Object.assign(s,sv.s);else Object.assign(s,{hp:100,sila:3,avt:10,dusha:60,menty:0,rub:20,sem:50,lena:10,f:{met:1},nick:'Лёша'})}
- s.stage=2;s.f.met=1;s.cg=1;s.goal=null;s.chap='';G.started=1;$('title').style.display='none';document.body.classList.add('play');document.body.classList.toggle('fp',FP());wind();hud();
+ s.stage=2;s.f.met=1;s.cg=1;ageUp();s.goal=null;s.chap='';G.started=1;$('title').style.display='none';document.body.classList.add('play');document.body.classList.toggle('fp',FP());wind();hud();
  const sk=G.npc.shket;sk.userData.onBoard=0;sk.position.y=0;GANG.forEach(k=>{const p=G.npc[k];p.visible=false});
  if(!G.volga){const h=W.home;G.volga=car(h.x+5.5,h.z+4,Math.PI/2,'#141414')}s.loc='home';G.set=null;G.mode='cut';fadeTo(600,()=>{card('Этап II','Контора · Казань, 1987');later(2600,()=>cgo('s2_start'))})}
 
 
 function gangHome(){const h=H();GANG.forEach(k=>{const p=N(k),hm=G.homeSpot[k];p.visible=true;p.userData.pose='stand';setEmo(p,'smirk');p.userData.look=null;goto(p,hm[0],hm[1],{sp:1.3,done:()=>{p.rotation.y=hm[2];p.userData.pose=k==='shama'||k==='mosol'?'pockets':'stand';lookAt(p,h)}})});setEmo(h,s.hp<80?'pain':'sad')}
+
+// ---------- Этап II: все повзрослели (1987) ----------
+const LOOK87={
+ hero:  {top:'#2a2622',pants:'#3a5a86',boots:'#1a1612',hair:'#3a2618',hat:'cap',hatC:'#1e1e22',h:1.05,build:'norm',scarf:'#3a3a3a',jeans:1},
+ shama: {top:'#1c1c1e',pants:'#2a2a30',hair:'#3a3a38',hat:'fedora',hatC:'#1a1a1a',build:'big',coat:1,h:1.03},
+ mosol: {top:'#3a3a40',pants:'#2a2a30',hair:'#3a2a1a',hat:'cap',hatC:'#2a2a2a',h:1.1,coat:1},
+ kaban: {top:'#1e1c1a',pants:'#2a2a30',hair:'#1a1a1a',hat:'ushanka',hatC:'#1a1612',build:'big',h:1.05,coat:1},
+ shket: {top:'#1e3d8a',pants:'#1e2a5a',hair:'#b8925a',hat:'cap',hatC:'#1e1e22',kid:0,h:1.02,build:'thin'},
+ pyaty: {top:'#2a2a2a',pants:'#2a2a30',hat:'cap',hatC:'#111'},
+ father:{hair:'#8a8a86',top:'#3a3e48'},mother:{hair:'#8a7a6a',top:'#5a3a44'},
+ tanya: {kid:0,top:'#8a2a3a',pants:'#2a2a30',hair:'#8a5a2b',hat:'fur',hatC:'#e8e0d0',coat:1,braid:0,h:.96},
+ lena:  {top:'#5a2a3a',hair:'#1d140e',hat:'fur',hatC:'#2a2220',braid:0,h:1.0},
+ rustem:{top:'#141414',pants:'#1a1a1e',hair:'#6a6a66',hat:'fedora',hatC:'#121212',tie:'#5a1a1a',h:1.06},
+ bizon: {top:'#1a1612',hair:'#a85a2a',hat:'cap',hatC:'#111',coat:1},
+ sabirov:{hair:'#9a9a96',top:'#4a4a4e'},palych:{hair:'#d8d8d8',top:'#2a3a5a'},
+ gosha: {top:'#5a5a62',hair:'#3a2a1a',hat:'fedora',hatC:'#3a3a40',coat:1,tie:'#2a3a5a'},
+ vadik: {top:'#6a6a78',pants:'#3a3a48',hair:'#5a3a1a',hat:null,coat:1,tie:'#8a2a2a',build:'norm'},
+ m1:{kid:0,top:'#1e3d8a',pants:'#1e2a5a',hat:'cap',hatC:'#1e1e22',build:'thin'},m2:{kid:0,top:'#2a2a2a',pants:'#1e2a5a',hat:'knit',hatC:'#1e3d8a',build:'thin'},m3:{kid:0,top:'#1e3d8a',pants:'#2a2a30',hat:'cap',hatC:'#2a2a2a',build:'thin'}};
+function rebuildPerson(key){const old=G.npc[key];if(!old)return;for(const id in PPL.faces)if(id.startsWith(key+'|'))delete PPL.faces[id];
+ const p=makePerson(key);p.position.copy(old.position);p.rotation.copy(old.rotation);p.visible=old.visible;
+ for(const k in old.userData)if(!['P','S','L','key','H','act','actT'].includes(k))p.userData[k]=old.userData[k];
+ old.parent&&old.parent.remove(old);G.scene.add(p);const i=G.people.indexOf(old);if(i>=0)G.people[i]=p;G.npc[key]=p;if(G.hero===old)G.hero=p;if(G.cast){const j=G.cast.indexOf(old);if(j>=0)G.cast[j]=p}}
+function ageUp(){if(G.aged)return;G.aged=1;for(const k in LOOK87){LOOK[k]=Object.assign({},LOOK[k]||{},LOOK87[k]);if(LOOK87[k].hat===null)delete LOOK[k].hat;rebuildPerson(k)}}
 </script></body></html>
