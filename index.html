@@ -48,6 +48,8 @@ body:not(.play) #hud,body:not(.play) #place,body:not(.play) #help{display:none!i
 .logo .l0{color:#b9ab8e;font-size:12px;letter-spacing:.3em;margin-bottom:6px}
 .logo .l1{font-size:clamp(40px,9vw,66px);line-height:.9;color:var(--paper);text-shadow:4px 4px 0 #000,-1px -1px 0 #000}
 .logo .l2{font-size:clamp(46px,10.5vw,78px);line-height:.92;color:#fff;background:var(--red);padding:2px 14px 6px;border:4px solid #000;box-shadow:7px 7px 0 #000;align-self:flex-start;margin-top:6px}
+.stages{margin-top:14px;display:flex;flex-direction:column;gap:4px}.stg{color:#d7cbb0;font-size:15px;font-style:italic}.stg b{font:13px "Arial Black",Arial,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.06em;color:#fff;background:#000;padding:1px 7px;margin-right:6px}.stg.on b{background:var(--red)}.stg .lk{font:12px Georgia,serif;font-style:normal;color:#9a8e76;margin-left:6px}
+.stgh{font:15px "Arial Black",Arial,sans-serif;text-transform:uppercase;margin:14px 0 8px;display:flex;justify-content:space-between;align-items:baseline}.stgh small{font:13px Georgia,serif;text-transform:none;color:#6a604c}
 .logo .tag{margin-top:14px;color:#d7cbb0;font-size:15px;font-style:italic}
 #tbtns{display:flex;flex-direction:column;gap:10px}
 .mb{font:16px "Arial Black",Impact,Arial,sans-serif;text-transform:uppercase;letter-spacing:.03em;padding:12px 16px;background:var(--paper);color:var(--ink);border:3px solid #000;box-shadow:5px 5px 0 #000;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;text-decoration:none;transition:transform .08s,box-shadow .08s}
@@ -76,7 +78,7 @@ body.play #menub{display:block}
 #cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 1.5px #000;z-index:4;display:none;pointer-events:none}
 body.fp.play:not(.nowalk) #cross{display:block}
 @media (max-width:600px){#title{align-items:flex-start;background:linear-gradient(180deg,rgba(10,8,6,.55),rgba(10,8,6,.9) 45%)}#title .tbox{margin:auto;padding-top:40px}.logo{margin-bottom:16px}}
-@media (max-height:460px){#title .tbox{padding:10px}.logo .l1{font-size:30px}.logo .l2{font-size:34px}.logo .tag,.logo .l0{display:none}.logo{margin-bottom:8px}#tbtns{gap:6px}.mb.big{font-size:15px;padding:8px 12px}.mrow .mb{padding:6px 10px;font-size:11px}.tfoot{display:none}}
+@media (max-height:460px){#title .tbox{padding:10px}.logo .l1{font-size:30px}.logo .l2{font-size:34px}.logo .tag,.logo .l0,.stages{display:none}.logo{margin-bottom:8px}#tbtns{gap:6px}.mb.big{font-size:15px;padding:8px 12px}.mrow .mb{padding:6px 10px;font-size:11px}.tfoot{display:none}}
 /* окна аккаунта и магазина (из первой версии) */
 #modalIn .btn{font:14px "Arial Black",Arial,sans-serif;text-transform:uppercase;padding:9px 12px;background:var(--paper);color:var(--ink);border:3px solid #000;box-shadow:4px 4px 0 #000;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
 #modalIn .btn.big{background:var(--red);color:#fff;font-size:15px}#modalIn .btn.on{background:var(--ink);color:var(--paper)}
@@ -117,7 +119,7 @@ body.touch #help{display:none}
 <button id="menub" class="panel cap" title="Меню">☰</button>
 <div id="modal"><div id="modalIn" class="panel"></div></div>
 <div id="title"><div class="tdots"></div><div class="tbox">
- <div class="logo"><span class="l0 cap">Повесть о районе</span><span class="l1 cap">Казанский</span><span class="l2 cap">феномен</span><span class="tag">Ноябрь 1978 · Казань, Тяп-Ляп</span></div>
+ <div class="logo"><span class="l0 cap">Повесть о районе</span><span class="l1 cap">Казанский</span><span class="l2 cap">феномен</span><div class="stages"><div class="stg on"><b>Этап I</b> Тяп-Ляп · 1978–1980</div><div class="stg" id="stg2"><b>Этап II</b> Контора · 1987–1988 <span class="lk">🔒 после Этапа I</span></div></div></div>
  <div id="tbtns"></div>
  <div class="tfoot" id="tver"></div>
 </div></div>
@@ -1620,7 +1622,7 @@ function getOuts(){return jget('kf3_outs')||{}}
 function markOut(id){const o=getOuts();if(!o[id]){o[id]=Date.now();try{localStorage.setItem('kf3_outs',JSON.stringify(o))}catch(e){}if(G.started)later(400,()=>toast('★ Новый исход: '+OUTS[id],'p'))}}
 
 // ---------- главное меню ----------
-function bootMenu(){titleBtns();$('tver').textContent='Глава 1 · Двор у хоккейной коробки';
+function bootMenu(){titleBtns();$('tver').textContent='Сейчас: Этап I · Глава 1. Новенький';if(stage2Open()){$('stg2').querySelector('.lk').remove()}
  if(sessionStorage.getItem('kf3_go')){const m=sessionStorage.getItem('kf3_go');sessionStorage.removeItem('kf3_go');m==='cont'?cont():newGame()}}
 function titleBtns(){const sv=loadGame(),n=Object.keys(getOuts()).length;let h='';
  if(sv)h+=`<button class="mb big" onclick="cont()">▶ Продолжить<small>${sv.s.f.atHome?'дома':'во дворе'}</small></button>`;
@@ -1675,9 +1677,12 @@ function howto(){const back=G.started?'pauseMenu()':'closeM()';
  <p><b>Вид</b> от первого или от третьего лица переключается в настройках. Драки, погони и падения игра показывает со стороны, чтобы всё было видно.</p>
  <p><b>Решения</b> меняют здоровье ❤, силу 💪, авторитет ★ и деньги ₽. Ударить и сбежать — это бросок кубика против силы. После драки герой хромает и не может бежать.</p>
  <div class="mbtns"><button class="mb big" onclick="${back}">Понятно</button></div>`;$('modal').style.display='flex'}
-function chapters(){const ch=[['Глава 1','Двор у хоккейной коробки',1],['Глава 2','Школа',0],['Глава 3','Лена',0],['Глава 4','Стенка на стенку',0],['Глава 5','Феномен',0]];
- $('modalIn').innerHTML=`<h3>Главы</h3>${ch.map(([a,b,on])=>`<div class="chap ${on?'':'lock'}"><div><b>${a}.</b> ${b}</div>${on?'<button class="mb" onclick="newGame()">Играть</button>':'<small>скоро</small>'}</div>`).join('')}
- <p style="font-size:13px;color:#6a604c">Новые главы появятся по мере переноса сюжета в 3D.</p><div class="mbtns"><button class="mb" onclick="closeM()">Закрыть</button></div>`;$('modal').style.display='flex'}
+const STAGES=[['Этап I','Тяп-Ляп · 1978–1980',[['Новенький',1],['Школа'],['Пришиться'],['Скорлупа / Сам по себе'],['Пробежка'],['Облава'],['Суд']]],
+ ['Этап II','Контора · 1987–1988',[['Возвращение'],['Кооператор'],['Стенка'],['Новые правила'],['Свидетель / Хозяин']]]];
+const stage2Open=()=>!!localStorage.getItem('kf3_stage1');
+function chapters(){const op2=stage2Open();
+ $('modalIn').innerHTML=`<h3>Главы</h3>${STAGES.map(([a,b,ch])=>`<div class="stgh">${a} <small>${b}</small></div>${a==='Этап II'&&!op2?'<div class="chap lock"><div>🔒 Откроется после прохождения Этапа I</div></div>':''}${ch.map(([n,on],i)=>`<div class="chap ${on?'':'lock'}"><div><b>Глава ${i+1}.</b> ${n}</div>${on?'<button class="mb" onclick="newGame()">Играть</button>':'<small>скоро</small>'}</div>`).join('')}`).join('')}
+ <p style="font-size:13px;color:#6a604c">Сюжет тот же, что в первой версии. Главы открываются по мере переноса в 3D.</p><div class="mbtns"><button class="mb" onclick="closeM()">Закрыть</button></div>`;$('modal').style.display='flex'}
 function outsScreen(){const o=getOuts();
  $('modalIn').innerHTML=`<h3>Исходы · ${Object.keys(o).length}/9</h3><p style="font-size:14px">Чем закончилась первая встреча с пацанами у коробки.</p>${Object.keys(OUTS).map(k=>`<div class="chap ${o[k]?'':'lock'}"><div>${o[k]?'★ '+OUTS[k]:'? ? ?'}</div></div>`).join('')}
  <div class="mbtns"><button class="mb" onclick="closeM()">Закрыть</button></div>`;$('modal').style.display='flex'}
