@@ -1249,7 +1249,7 @@ function buildWorld(scene){const T=THREE;W.root=new T.Group();scene.add(W.root);
 function collide(x,z,r){for(const c of W.col)if(x+r>c[0]&&x-r<c[2]&&z+r>c[1]&&z-r<c[3])return true;return false}
 // ===================== ИГРА =====================
 const $=id=>document.getElementById(id);
-const G={t:0,keys:{},yaw:0,pitch:.32,fpP:0,dist:5.2,mode:'title',npc:{},people:[],joy:{x:0,y:0,id:null},look:{id:null},cin:null,shake:0};
+const G={kidOff:.42,t:0,keys:{},yaw:0,pitch:.32,fpP:0,dist:5.2,mode:'title',npc:{},people:[],joy:{x:0,y:0,id:null},look:{id:null},cin:null,shake:0};
 let s={hp:100,sila:1,avt:0,dusha:60,menty:0,rub:3,sem:50,lena:0,f:{},stage:1,nick:'Лёша'};
 const LIM={hp:[0,100],sila:[0,10],avt:[-50,100],dusha:[0,100],rub:[0,99999]},NM={hp:'здоровье',sila:'сила',avt:'авторитет',dusha:'человечность',rub:'₽',sem:'семья'};
 const SC={sila:1,avt:.1,dusha:.1,sem:.1,lena:.1};
@@ -1385,7 +1385,7 @@ function camFollow(dt){const T=THREE,h=G.hero.position;let tgt,pos;
 
 // ---------- мир живёт ----------
 function lifeTick(dt){const t=G.t;
- if(W.swing){const a=Math.sin(t*1.9)*.55;W.swing.rotation.x=a;const k=G.npc.kidA;if(k){k.position.set(W.swing.position.x,W.swing.position.y-Math.cos(a)*1.9-.42,W.swing.position.z+Math.sin(a)*1.9);k.rotation.x=a}}
+ if(W.swing){const a=Math.sin(t*1.9)*.55;W.swing.rotation.x=a;const k=G.npc.kidA;if(k){const L=1.9+G.kidOff;k.position.set(W.swing.position.x,W.swing.position.y-Math.cos(a)*L,W.swing.position.z-Math.sin(a)*L);k.rotation.x=a}}
  if(W.carousel)W.carousel.rotation.y+=dt*.4;
  if(G.turn){const p=G.turn.p;let a=G.turn.to-p.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));p.rotation.y+=a*Math.min(1,dt*2.5);if(Math.abs(a)<.02)G.turn=null}
  G.props=G.props.filter(q=>{const o=q.o;if(q.done)return true;q.v.y-=9.8*dt;o.position.addScaledVector(q.v,dt);o.rotation.x+=q.r.x*dt;o.rotation.z+=q.r.z*dt;if(o.position.y<.05){o.position.y=.05;if(q.die){G.scene.remove(o);return false}q.done=1;o.rotation.set(-.15,o.rotation.y,.1)}return true});
