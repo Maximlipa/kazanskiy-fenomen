@@ -3673,8 +3673,15 @@ function rebuildPerson(key){const old=G.npc[key];if(!old)return;for(const id in 
 function ageUp(){if(G.aged)return;G.aged=1;for(const k in LOOK87){LOOK[k]=Object.assign({},LOOK[k]||{},LOOK87[k]);if(LOOK87[k].hat===null)delete LOOK[k].hat;rebuildPerson(k)}}
 // ===== АДМИН-ПАНЕЛЬ: всё открыто, прыжок на любую сцену, правка героя =====
 // включается один раз ссылкой …/?admin  (выключить: …/?admin=off); живёт только в этом браузере
-(function(){const q=new URLSearchParams(location.search);if(q.has('admin')){try{if(q.get('admin')==='off')localStorage.removeItem('kf3_admin');else{localStorage.setItem('kf3_admin','1');localStorage.setItem('kf3_stage1','1')}}catch(e){}}})();
-const isAdmin=()=>{try{return localStorage.getItem('kf3_admin')==='1'}catch(e){return false}};
+// доступ — только аккаунту владельца (сверяется хеш почты, сама почта в коде не хранится)
+const ADM_H='6ad2ec6c4e5cff4f382d0e62328f3097d7ce3cd235961683eb86970f5fcbf1a2';
+const isAdmin=()=>!!G.admOk;
+function admCheck(){const e=NET.sess&&NET.sess.user&&NET.sess.user.email;const k=e||'';if(G.admE===k)return;G.admE=k;
+ try{localStorage.removeItem('kf3_admin')}catch(x){}
+ if(!e||!(window.crypto&&crypto.subtle)){if(G.admOk){G.admOk=false;if($('title').style.display!=='none')titleBtns()}return}
+ crypto.subtle.digest('SHA-256',new TextEncoder().encode(e.trim().toLowerCase())).then(b=>{const hx=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');const ok=hx===ADM_H;
+  if(ok!==!!G.admOk){G.admOk=ok;if($('title').style.display!=='none')titleBtns()}})}
+setInterval(admCheck,1500);
 // карта сюжета: у каждой сцены — глава, место, дата (наследуются от предыдущей сцены)
 let ADM=null;
 function admMap(){if(ADM)return ADM;const st=Object.assign({},s,{f:new Proxy({},{get:()=>0})});const tg=x=>{if(typeof x==='function'){try{return x(st)}catch(e){return null}}return x};
@@ -3712,7 +3719,7 @@ function adminPanel(tab){if(!isAdmin())return;if(document.pointerLockElement)doc
  if(tab==='world'){h+=`<div class="srow"><b>Время суток</b><div class="seg">${['day','eve','night'].map((m,i)=>`<button class="${G.tod===m?'on':''}" onclick="tod('${m}');adminPanel('world')">${['День','Вечер','Ночь'][i]}</button>`).join('')}</div></div>
   <div class="srow"><b>Возраст героев</b><div class="seg"><button class="${G.aged?'':'on'}" onclick="admJumpReload(s.cur&&!/^(s2_|e_)/.test(s.cur)?s.cur:'home1')">1978</button><button class="${G.aged?'on':''}" onclick="ageUp();adminPanel('world')">1987</button></div></div>
   <p style="margin:10px 0 4px"><b>Телепорт по району</b> (в режиме ходьбы):</p><div style="display:flex;gap:6px;flex-wrap:wrap">${['home','yard','bakery','garages','lena','roof','kach','tram','school','dk'].map(n=>`<button class="mb" onclick="admTp('${n}')">${esc(nodePt(n).t.split(' —')[0])}</button>`).join('')}</div>
-  <p style="margin:10px 0 4px"><b>Открыть</b></p><div class="mbtns"><button class="mb" onclick="admUnlock()">Открыть всё: этапы, исходы, концовки</button><button class="mb" onclick="localStorage.removeItem('kf3_admin');location.reload()">Выключить админку</button></div>`}
+  <p style="margin:10px 0 4px"><b>Открыть</b></p><div class="mbtns"><button class="mb" onclick="admUnlock()">Открыть всё: этапы, исходы, концовки</button></div>`}
  h+=`<div class="mbtns" style="margin-top:10px"><button class="mb big" onclick="closeM()">Закрыть</button></div>`;
  $('modalIn').innerHTML=h;$('modal').style.display='flex';if(tab==='scenes')admList()}
 function admList(){const M=admMap(),qv=(($('admQ')||{}).value||'').toLowerCase();let h='',last='';
