@@ -2561,11 +2561,11 @@ function toonPatch(){const C=THREE.ShaderChunk,a='float dotNL = saturate( dot( g
 function init3D(){const T=THREE;toonPatch();
  const r=new T.WebGLRenderer({canvas:$('gl'),antialias:false,powerPreference:'high-performance'});G.r=r;
  r.setPixelRatio(Math.min(devicePixelRatio,isTouch?1.5:2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;
- const sc=new T.Scene();G.scene=sc;sc.background=new T.Color('#c9ced2');sc.fog=new T.Fog('#c9ced2',45,190);
+ const sc=new T.Scene();G.scene=sc;sc.background=new T.Color('#8a8e92');sc.fog=new T.Fog('#8a8e92',22,120);
  // небо: градиентный купол
- const sky=new T.Mesh(new T.SphereGeometry(300,24,12),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{},vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float h=normalize(p).y;vec3 c=mix(vec3(.80,.82,.83),vec3(.58,.63,.69),smoothstep(0.,.5,h));gl_FragColor=vec4(c,1.);}'}));sc.add(sky);G.sky=sky;
- sc.add(new T.HemisphereLight('#dfe7ee','#8a8278',1.35));
- const sun=new T.DirectionalLight('#fff1dc',2.1);sun.position.set(-30,45,22);sun.castShadow=true;sun.shadow.mapSize.set(isTouch?1024:2048,isTouch?1024:2048);const sc2=sun.shadow.camera;sc2.left=sc2.bottom=-38;sc2.right=sc2.top=38;sc2.far=140;sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;sc.add(sun);sc.add(sun.target);G.sun=sun;
+ const sky=new T.Mesh(new T.SphereGeometry(300,24,12),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{},vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float h=normalize(p).y;vec3 c=mix(vec3(.55,.57,.58),vec3(.38,.40,.43),smoothstep(0.,.5,h));gl_FragColor=vec4(c,1.);}'}));sc.add(sky);G.sky=sky;
+ sc.add(new T.HemisphereLight('#c8ced4','#5a564e',1.0));
+ const sun=new T.DirectionalLight('#e4e2dc',1.25);sun.position.set(-30,45,22);sun.castShadow=true;sun.shadow.mapSize.set(isTouch?1024:2048,isTouch?1024:2048);const sc2=sun.shadow.camera;sc2.left=sc2.bottom=-38;sc2.right=sc2.top=38;sc2.far=140;sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;sc.add(sun);sc.add(sun.target);G.sun=sun;
  G.cam=new T.PerspectiveCamera(55,1,.15,400);
  buildWorld(sc);
  // снег — отдельная сцена поверх пост-обработки, чтобы снежинки не обводились
@@ -2584,8 +2584,8 @@ function postInit(){const T=THREE,v=new T.Vector2();G.r.getDrawingBufferSize(v);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   vec3 c=gl_FragColor.rgb;float l=dot(c,vec3(.299,.587,.114));
-  c=mix(vec3(l),c,.78);c*=mix(vec3(.86,.93,.98),vec3(1.02,1.,.92),smoothstep(.05,.85,l));
-  c=(c-.5)*1.1+.5;c=c*.93+.03;
+  c=mix(vec3(l),c,.45);c*=mix(vec3(.80,.88,.95),vec3(1.0,.98,.92),smoothstep(.05,.85,l));
+  c=(c-.5)*1.12+.5;c=c*.80+.035;
   float k=max(1.,uR.y/800.);vec2 px=vec2(1.5*k)/uR;
   float w=iz(vUv),wl=iz(vUv-vec2(px.x,0.)),wr=iz(vUv+vec2(px.x,0.)),wu=iz(vUv+vec2(0.,px.y)),wd=iz(vUv-vec2(0.,px.y));
   float z=1./max(w,1e-5);
@@ -2595,9 +2595,9 @@ function postInit(){const T=THREE,v=new T.Vector2();G.r.getDrawingBufferSize(v);
   c=mix(c,vec3(.09,.075,.07),e*.9);
   float L=dot(c,vec3(.299,.587,.114));vec2 g=mat2(.707,-.707,.707,.707)*(gl_FragCoord.xy/(4.5*k));vec2 f=fract(g)-.5;
   float rad=clamp((.34-L)*1.2,0.,.46);c*=1.-.28*(1.-smoothstep(rad-.07,rad+.03,length(f)))*step(.001,rad);
-  vec2 d=vUv-.5;c*=1.-.38*smoothstep(.32,.9,length(d*vec2(1.15,1.)));
+  vec2 d=vUv-.5;c*=1.-.6*smoothstep(.25,.85,length(d*vec2(1.15,1.)));
   c=mix(c,vec3(.6,.05,.03),uHit*.45*smoothstep(.15,.75,length(d)));c=mix(c,vec3(1.),uFl*.85);c*=1.-uBlur*.25*smoothstep(.2,.7,length(d));
-  float n=fract(sin(dot(gl_FragCoord.xy+fract(uT)*91.7,vec2(12.9898,78.233)))*43758.5453);c+=(n-.5)*.04;
+  float n=fract(sin(dot(gl_FragCoord.xy+fract(uT)*91.7,vec2(12.9898,78.233)))*43758.5453);c+=(n-.5)*.075;
   gl_FragColor=vec4(clamp(c,0.,1.),1.);}`});
  G.postS=new T.Scene();const q=new T.Mesh(new T.PlaneGeometry(2,2),G.post);q.frustumCulled=false;G.postS.add(q);G.postC=new T.OrthographicCamera(-1,1,1,-1,0,1)}
 function resize(){const w=innerWidth,h=innerHeight;G.r.setSize(w,h,false);G.cam.aspect=w/h;G.cam.fov=w<h?68:55;G.cam.updateProjectionMatrix();const v=new THREE.Vector2();G.r.getDrawingBufferSize(v);G.rt.setSize(v.x,v.y);G.post.uniforms.uR.value.copy(v)}
@@ -2899,7 +2899,7 @@ function loop(){requestAnimationFrame(loop);const now=performance.now();const dt
  introTick(dt);if(G.mode==='walk'){walkHero(dt);nearTick()}else if(G.hero.userData.walk&&G.mode!=='walk'){G.hero.userData.walk=Math.max(0,G.hero.userData.walk-dt*4)}
  document.body.classList.toggle('nowalk',G.mode!=='walk');if(G.mode!=='walk'&&document.pointerLockElement)document.exitPointerLock();lifeTick(dt);camFollow(dt);render()}
 
-(async()=>{try{const T=await loadThree();window.THREE=T;init3D();setupPeople();buildBakery();campProps();hud();$('load').remove();G.mode='title';loop();bootMenu()}catch(e){$('load').textContent='Не загрузилось: '+e.message;console.error(e)}})();
+(async()=>{try{const T=await loadThree();window.THREE=T;init3D();setupPeople();buildBakery();campProps();tod('day');hud();$('load').remove();G.mode='title';loop();bootMenu()}catch(e){$('load').textContent='Не загрузилось: '+e.message;console.error(e)}})();
 window.__G=G;window.__s=()=>s;
 // ===== Начало главы 1: поезд → приезд → двор или улица → булочная =====
 Object.assign(LOOK,{
@@ -2959,7 +2959,7 @@ function buildTrain(){if(G.train)return;const T=THREE,g=new T.Group();g.position
  const fa=spawn('father',3.9,0,Math.PI,{});fa.position.set(3.85,TY,-.55);fa.rotation.y=Math.PI*.9;fa.userData.look=V3(3.4,TY+1.4,-4);
  const cig=new T.Group();addMesh(new T.CylinderGeometry(.006,.006,.08,5),wM('#f4f0e6'),0,-.02,.03,{parent:cig,cast:false}).rotation.x=Math.PI/2;addMesh(new T.SphereGeometry(.008,5,4),new T.MeshBasicMaterial({color:'#ff6a2a'}),0,-.02,.075,{parent:cig,cast:false});propTo(fa,'R',cig);fa.userData.cig=cig;
  G.sun.castShadow=false;G.sun.intensity=.7;G.puffs=[]}
-function leaveTrain(){if(!G.train)return;G.scene.remove(G.train);G.train=null;['tanya','mother','father'].forEach(k=>{const p=N(k);p.position.y=0;p.rotation.z=0;p.userData.sleep=0});G.sun.castShadow=true;G.sun.intensity=2.1;H().userData.P.hatG.visible=true;H().position.y=0}
+function leaveTrain(){if(!G.train)return;G.scene.remove(G.train);G.train=null;['tanya','mother','father'].forEach(k=>{const p=N(k);p.position.y=0;p.rotation.z=0;p.userData.sleep=0});G.sun.castShadow=true;G.sun.intensity=1.25;H().userData.P.hatG.visible=true;H().position.y=0}
 function trainTick(dt){if(!G.train)return;for(const[m]of G.trainOut){m.position.x-=dt*24;if(m.position.x<-150)m.position.x+=300}
  // лёгкое покачивание вагона
  G.train.position.y=TY+Math.sin(G.t*9)*.006;
@@ -3234,7 +3234,7 @@ const SETN={kitchen:'Дом, кухня',room:'Дом, комната',stair:'П
  cafe:'Столовая «Ветерок»',river:'Набережная Казанки',pustyr:'Пустырь',roof:'Крыша девятиэтажки',market:'Колхозный рынок',videosalon:'Видеосалон «Аргус»',bath:'Баня на Тукая',sloboda:'Слобода',court:'Народный суд',station:'Вокзал',post:'Почта',
  yard:'Двор у хоккейной коробки',pod:'У твоего подъезда',lenapod:'Подъезд Лены',garages:'Гаражи',street:'У булочной',bakery:'Булочная'};
 const GLASS={};// стекло окон: днём светлое, ночью тёмное
-function glassM(){return GLASS.m||(GLASS.m=new THREE.MeshBasicMaterial({color:'#cfe0ea'}))}
+function glassM(){return GLASS.m||(GLASS.m=new THREE.MeshBasicMaterial({color:'#a8b4ba'}))}
 
 // мелкие помощники: всё строится в группе локации, y — низ предмета
 function mk(g){const P={parent:g};const M=c=>typeof c==='string'?wM(c):c;
@@ -3556,9 +3556,9 @@ function useSet(k){G.set=k;s.set=k;const st=k?getSet(k):null,inn=!!(st&&st.in);
 function hemi(){return G.hemi||(G.hemi=G.scene.children.find(o=>o.isHemisphereLight))}
 function ground(){return G.gnd||(G.gnd=W.root.children.find(o=>o.geometry&&o.geometry.parameters&&o.geometry.parameters.width===420&&o.geometry.parameters.height===420))}
 function tod(w){const d=s.dt||'';let m=w||(/(Ночь|ночь|23:|00:|Выпускной|рассвет)/.test(d)?'night':/(Вечер|вечер|18:|19:|20:|21:|22:)/.test(d)?'eve':'day');G.tod=m;
- const P={day:{bg:'#c9ced2',he:1.35,su:2.1,sc:'#fff1dc',sky:1,gl:'#cfe0ea'},eve:{bg:'#7e7c8c',he:.8,su:1.0,sc:'#ffb37a',sky:0,gl:'#e8b878'},night:{bg:'#1a2030',he:.42,su:.32,sc:'#8aa0d0',sky:0,gl:'#20283a'}}[m];
- G.scene.background.set(P.bg);G.scene.fog.color.set(P.bg);G.sky.visible=!!P.sky;hemi().intensity=G.inside?Math.max(P.he,.9):P.he;G.sun.intensity=G.inside?.6:P.su;G.sun.color.set(P.sc);glassM().color.set(G.inside&&m==='day'?'#dfeaf0':P.gl);
- const sum=/Лето|Июн|Июл|Август|Май|Мая|Сентябр/.test(s.mlab||'');G.snow.visible=!G.inside&&!sum;const gr=ground();if(gr)gr.material.color.set(sum?'#9aa884':'#ffffff');if(G.riverM)G.riverM.color.set(sum?'#5a7a8a':'#d4dee4')}
+ const P={day:{bg:'#8a8e92',he:1.0,su:1.25,sc:'#e4e2dc',sky:1,gl:'#a8b4ba'},eve:{bg:'#4a4852',he:.6,su:.6,sc:'#d89a6a',sky:0,gl:'#c89a60'},night:{bg:'#12161f',he:.55,su:.32,sc:'#7a8ab0',sky:0,gl:'#1a2030'}}[m];
+ G.scene.background.set(P.bg);G.scene.fog.color.set(P.bg);G.sky.visible=!!P.sky;hemi().intensity=G.inside?Math.max(P.he,.7):P.he;G.sun.intensity=G.inside?.45:P.su;G.sun.color.set(P.sc);glassM().color.set(G.inside&&m==='day'?'#dfeaf0':P.gl);
+ const sum=/Лето|Июн|Июл|Август|Май|Мая|Сентябр/.test(s.mlab||'');G.snow.visible=!G.inside&&!sum;const gr=ground();if(gr)gr.material.color.set(sum?'#7a8468':'#b2b0aa');if(G.riverM)G.riverM.color.set(sum?'#5a7a8a':'#d4dee4')}
 
 // ---------- люди в сцене ----------
 function actor(k){return G.npc[k]||spawn(k,0,0,0)}
