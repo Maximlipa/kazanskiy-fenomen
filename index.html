@@ -3228,10 +3228,10 @@ Object.assign(LOOK,{
  m2:{n:'',top:'#2a4a3a',pants:'#30303a',boots:'#222',skin:'#efcdb0',hair:'#6a4a2a',hat:'ushanka',hatC:'#4a3a2a',kid:1},
  m3:{n:'',top:'#4a2a4a',pants:'#2a2a30',boots:'#222',skin:'#e2bc9c',hair:'#333',hat:'knit',hatC:'#8a2a2a',kid:1}});
 
-const SETS={};const SETORD=['kitchen','room','stair','class','schoolyard','tram','dk','gym','kach','office','cafe','river','pustyr','roof','market','sloboda','court','station','post'];
+const SETS={};const SETORD=['kitchen','room','stair','class','schoolyard','tram','dk','gym','kach','office','cafe','river','pustyr','roof','market','sloboda','court','station','post','videosalon','bath'];
 const DISTRICT={yard:1,pod:1,lenapod:1,garages:1,street:1,bakery:1};
 const SETN={kitchen:'Дом, кухня',room:'Дом, комната',stair:'Подъезд',class:'Школа, класс',schoolyard:'Школьный двор',tram:'Трамвайная остановка',dk:'Дом культуры',gym:'Боксёрский зал ДК',kach:'Качалка в подвале',office:'Милиция, кабинет Сабирова',
- cafe:'Столовая «Ветерок»',river:'Набережная Казанки',pustyr:'Пустырь',roof:'Крыша девятиэтажки',market:'Колхозный рынок',sloboda:'Слобода',court:'Народный суд',station:'Вокзал',post:'Почта',
+ cafe:'Столовая «Ветерок»',river:'Набережная Казанки',pustyr:'Пустырь',roof:'Крыша девятиэтажки',market:'Колхозный рынок',videosalon:'Видеосалон «Аргус»',bath:'Баня на Тукая',sloboda:'Слобода',court:'Народный суд',station:'Вокзал',post:'Почта',
  yard:'Двор у хоккейной коробки',pod:'У твоего подъезда',lenapod:'Подъезд Лены',garages:'Гаражи',street:'У булочной',bakery:'Булочная'};
 const GLASS={};// стекло окон: днём светлое, ночью тёмное
 function glassM(){return GLASS.m||(GLASS.m=new THREE.MeshBasicMaterial({color:'#cfe0ea'}))}
@@ -3459,6 +3459,23 @@ station:{hero:[0,1.5,Math.PI],cam:[6,2.8,5,-2,1.8,-3],slots:[[-.9,.2],[.9,.3]],
   B(0,0,9,30,6,4,'#e8dcc0');B(0,6,9,30.4,.4,4.4,'#a8a49c');for(let i=-6;i<=6;i++)PL(i*2.2,2.8,6.99,1.2,2.4,glassM(),Math.PI);TX('КАЗАНЬ','#e8dcc0','#b3261e',5,1,0,5,6.98,Math.PI,512,128);
   for(let x=-20;x<=20;x+=10){C(x,.9,1.8,.06,.08,3.4,'#2a2a2a');S(x,4.3,1.8,.18,new THREE.MeshBasicMaterial({color:'#fff1c8'}))}C(6,.9,1,.06,.06,2.4,'#2a2a2a');C(6,3.4,1,.35,.35,.1,'#f4f0e4').rotation.x=Math.PI/2;
   bench(g.position.x-6,2,Math.PI);extra('x_st1','man',g.position.x+5,-1.2,0,{look:{smoker:0}});extra('x_st2','woman',g.position.x-8,1.4,Math.PI/2,{})}},
+videosalon:{in:1,hero:[0,2.2,Math.PI],b:[-3.6,-3.2,3.6,3.2,2.6],lamp:[0,2.4,1.5,3],cam:[2.6,1.9,2.6,-.8,1.1,-2],
+ build(g){const{B,C,S,PL,TX}=mk(g);room(g,8,7,2.8,{wall:'#3a3440',dado:'#2a2430',dadoH:1.0,floor:'#4a3a34',ceil:'#2a2a2e'});
+  B(0,0,-3.1,1.4,.8,.6,'#3a2a1a');B(0,.8,-3.1,1.0,.75,.7,'#1a1a1a');PL(0,1.17,-2.74,.82,.58,G.tvM=new THREE.MeshBasicMaterial({color:'#8ab0d8'}));B(0,.62,-2.79,.7,.1,.05,'#2a2a2a');S(.3,.67,-2.76,.012,new THREE.MeshBasicMaterial({color:'#e03a3a'}));
+  for(let r=0;r<4;r++)for(let i=0;i<5;i++)if(!(r===3&&i===2))chair(g,-2+i,-1.4+r*1.05,Math.PI,['#6a2a2a','#2a3a5a'][(r+i)%2]);
+  [[-3.97,-1.5],[-3.97,1.2],[3.97,-1.5],[3.97,1.2]].forEach(([x,z],i)=>PL(x*1,1.5,z,1.0,1.4,new THREE.MeshLambertMaterial({map:cvTex(128,180,(q,w,h)=>{const c=['#b3261e','#1e3a6a','#d8a02a','#2a6a3a'][i];const gr=q.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#111');gr.addColorStop(1,c);q.fillStyle=gr;q.fillRect(0,0,w,h);q.fillStyle='#f4e8c0';q.font='bold 20px Arial';q.textAlign='center';q.fillText(['БОЕВИК','КАРАТЕ','КОМЕДИЯ','УЖАСЫ'][i],64,28);q.fillStyle='rgba(0,0,0,.6)';q.beginPath();q.arc(64,96,30,0,7);q.fill();q.fillRect(44,120,40,50)})}),x<0?Math.PI/2:-Math.PI/2));
+  table(g,2.8,2.6,1.0,.6,'#5a4a3a');B(2.6,.76,2.6,.3,.08,.2,'#111');TX('ВХОД 1 РУБ.','#f4f0e4','#b3261e',1.0,.3,2.8,1.4,3.48,Math.PI,256,64);
+  for(let i=0;i<6;i++)B(-3.4+i*.18,.78,2.9,.14,.22,.03,['#2a2a2a','#3a2a5a','#5a2a2a'][i%3]);B(-3,0,2.9,1.2,.78,.4,'#4a3a2a');
+  const vk=[['mosol','#3a5a8a','#2a2018'],['kaban','#5a5a5a','#111'],['mosol','#8a3a3a','#6a4a2a']];[[-1,-.35],[1,-.35],[0,.7]].forEach(([x,z],i)=>extra('x_vs'+i,vk[i][0],g.position.x+x,z,Math.PI,{look:{top:vk[i][1],hair:vk[i][2],hat:null,coat:0},ud:{pose:'sit'}}));
+  B(0,0,3.48,1.0,2.1,.06,'#5a4a3a')}},
+bath:{in:1,hero:[0,1.8,Math.PI],b:[-3.6,-2.9,3.6,2.9,2.7],lamp:[0,2.5,0,5],cam:[2.6,1.9,2.4,-.6,1.0,-1.6],
+ build(g){const{B,C,S,PL,TX}=mk(g);const wood=new THREE.MeshLambertMaterial({map:tWall('#b0803e','#c89450','plank')});room(g,8,6,2.9,{wallTex:tWall('#b0803e','#c89450','plank'),floorTex:tWall('#d8d4cc','#a8a49c','tile'),ceil:'#a0703a'});
+  table(g,0,-.6,2.4,.9,'#8a5a2a');[-1.6,1.6].forEach(x=>B(x,0,-.6,.4,.42,2.0,wood));B(0,0,-1.55,2.4,.42,.4,wood);
+  C(-.6,.76,-.6,.14,.16,.32,'#c8a040');C(-.6,1.08,-.6,.06,.08,.1,'#c8a040');[[-.1,-.4],[.3,-.8],[.7,-.5]].forEach(([x,z])=>C(x,.76,z,.05,.05,.15,'#e8d090'));B(.2,.76,-.6,.5,.03,.2,'#d8c8a0');S(.9,.82,-.8,.06,'#d8702a');
+  B(-3.2,0,-2.2,1.2,.45,1.2,'#6a6a64');B(-3.2,.45,-2.2,1.1,.9,1.1,'#3a3a38');for(let i=0;i<10;i++)S(-3.2+((i*37)%9-4)*.09,1.4,-2.2+((i*53)%9-4)*.09,.1,'#6a6460');
+  B(2.6,0,-1.2,1.6,.5,3.2,wood);B(2.9,.5,-1.2,1.0,.5,3.2,wood);B(0,0,-2.6,4,.02,.8,'#e8e4dc');
+  [[-1.9,1.8],[1.9,1.8]].forEach(([x,z])=>{B(x,1.4,z+.98,.5,.04,.08,'#ddd');B(x,.7,z+.98,.45,.7,.02,'#f4f0e8')});C(3.4,0,2.3,.3,.28,.5,'#8a5a2a');
+  B(0,0,2.98,1.0,2.0,.06,'#6a4a2a');bulb(g,0,2.9,0)}},
 post:{in:1,hero:[0,1.4,Math.PI],b:[-3.2,-2.2,3.2,2.2,2.8],lamp:[0,2.7,0,6],cam:[2.4,1.9,1.9,-.6,1.2,-1.4],
  build(g){const{B,C,S,PL,TX}=mk(g);room(g,7,5,3,{wall:'#e4e0d0',dado:'#8a7a5a',dadoH:1.2,floorTex:tWall('#c8b8a0','#8a6a4a','check')});
   B(-.8,0,-1.9,4.4,1.0,.6,'#7a5a3a');B(-.8,1.0,-1.9,4.5,.04,.7,'#5a3a24');for(let i=0;i<4;i++){PL(-2.5+i*1.15,1.6,-1.65,1.0,1.1,glassM());B(-2.98+i*1.15,1.0,-1.65,.04,1.2,.04,'#5a3a24')}B(-.8,2.2,-1.65,4.4,.05,.05,'#5a3a24');
@@ -3483,10 +3500,10 @@ Object.assign(NM,{lena:'Лена',menty:'розыск',sem:'семья'});Object
 const MRX=/(Январ|Феврал|Март|Апрел|Май|Мая|Июн|Июл|Август|Сентябр|Октябр|Ноябр|Декабр|декабр|Лето|Осень|Зима)[а-я]*( \d{4})?/;
 function dkey(d){const m=(d||'').match(MRX);return m?m[0]:null}
 // куда «переходит» сцена: свои уточнения поверх PL первой версии
-const LOCOV={school_break:'schoolyard',lena_talk:'schoolyard',c6_gosha:'schoolyard',street2:'street',p_hat:'street',shket:'stair',p2:'pod',c6_shama:'pod',sec_box:'gym',run_caught:'office*',run_intro:s=>s.f.gang?'kach':'schoolyard'};
+const LOCOV={school_break:'schoolyard',lena_talk:'schoolyard',c6_gosha:'schoolyard',street2:'street',p_hat:'street',shket:'stair',p2:'pod',c6_shama:'pod',sec_box:'gym',run_caught:'office*',run_intro:s=>s.f.gang?'kach':'schoolyard',s2_rustem:'pod',s2_lena:'schoolyard',s2_sab:'office',s2_to_sab:'office'};
 const NODEOF={schoolyard:'school',street:'bakery',stair:'home',pod:'home',gym:'dk',office:'militia'};
 const LOCSET={home:'kitchen',yard:'yard',bakery:'bakery',lena:'lenapod',roof:'roof',school:'class',post:'post',tram:'tram',dk:'dk',kach:'kach',garages:'garages',militia:'office',cafe:'cafe',river:'river',pustyr:'pustyr',schoolyard:'schoolyard',street:'street',stair:'stair',pod:'pod',gym:'gym',office:'office'};
-const SETRX=[[/^g2/,'market'],[/^run_(go|police|hide)/,'sloboda'],[/^run_with/,'sloboda'],[/^c7(_prison|_father|_testify)?$/,'court'],[/^(c7_leave|c7_army)/,'station'],[/^(night1|think_self|sec_none|c6_father)$/,'room'],[/^c7_future|^grad/,'river'],[/^s1_end/,'yard']];
+const SETRX=[[/^s2_vadik$|^e_coop/,'videosalon'],[/^s2_(bath|shot_ok|dead_bath|kardan|walkout)/,'bath'],[/^s2_witness/,'court'],[/^s2_sat/,'pustyr'],[/^e_coach/,'kach'],[/^(e_leave|e_witness|e_gone)/,'station'],[/^s2_start$/,'yard'],[/^g2/,'market'],[/^run_(go|police|hide)/,'sloboda'],[/^run_with/,'sloboda'],[/^c7(_prison|_father|_testify)?$/,'court'],[/^(c7_leave|c7_army)/,'station'],[/^(night1|think_self|sec_none|c6_father)$/,'room'],[/^c7_future|^grad/,'river'],[/^s1_end/,'yard']];
 const YARDGRP=/^(start|arrive|yard1|street1|street2|y_)/;
 const nodeOf=l=>NODEOF[l]||l;
 function locOf(id){const p=(id in LOCOV)?LOCOV[id]:PL[id];return p?V(p):null}
@@ -3598,8 +3615,8 @@ function finale(sc,id){const e=sc.end||{kind:'stage',title:'Конец этап�
  const kind=e.kind==='death'?'Смерть':e.kind==='stage'?'Итог этапа':'Концовка';
  $('modalIn').innerHTML=`<h3>${kind}</h3><h2 style="margin:4px 0 10px;font-size:26px">${esc(t||'')}</h2>
  <p style="font-size:13px;color:#6a604c">Здоровье ${s.hp} · сила ${s.sila} · авторитет ${s.avt} · человечность ${s.dusha} · ₽ ${s.rub}${s.nick!=='Лёша'?' · кличка «'+esc(s.nick)+'»':''}</p>
- ${e.kind==='stage'?'<p><b>Этап I пройден.</b> Этап II «Контора · 1987–1988» открыт в главном меню.</p>':''}
- <div class="mbtns">${e.kind==='death'&&s.undo?'<button class="mb big" onclick="undoPick()">↺ Переиграть последний выбор</button>':''}<button class="mb ${e.kind==='death'?'':'big'}" onclick="location.reload()">Главное меню</button><button class="mb" onclick="newGame()">Новая игра</button></div>`;
+ ${e.kind==='stage'?'<p><b>Этап I пройден.</b> Дальше — Этап II «Контора · 1987–1988».</p>':s.stage===2?'<p><b>Конец истории.</b> Попробуй пройти Этап II иначе — концовок несколько.</p>':''}
+ <div class="mbtns">${e.kind==='stage'?'<button class="mb big" onclick="startStage2(1)">Этап II. Контора →</button>':''}${e.kind==='death'&&s.undo?'<button class="mb big" onclick="undoPick()">↺ Переиграть последний выбор</button>':''}<button class="mb ${e.kind==='death'||e.kind==='stage'?'':'big'}" onclick="location.reload()">Главное меню</button><button class="mb" onclick="newGame()">Новая игра</button></div>`;
  $('modal').style.display='flex';$('modal').dataset.lock=1;saveGame()}
 function undoPick(){if(!s.undo)return;const o=JSON.parse(s.undo);for(const k in s)delete s[k];Object.assign(s,o);s.undo=null;delete $('modal').dataset.lock;closeM();document.body.classList.add('play');hud();useSet(s.set||'yard');tod();startScene(s.cur)}
 
@@ -3618,7 +3635,17 @@ function campProps(){const g=new THREE.Group();W.root.add(g);const{B,C,TX,PL}=mk
  C(-58,0,37,.05,.05,2.2,'#5a5a5a');TX('← ШКОЛА · ПОЧТА','#1e3a6a','#f4f0e4',1.9,.32,-58,2.0,37.03,0,512,96);
  C(58,0,37,.05,.05,2.2,'#5a5a5a');TX('ДК · ПУСТЫРЬ · НАБЕРЕЖНАЯ →','#1e3a6a','#f4f0e4',2.6,.32,58,2.0,37.03,0,768,96)}
 // подпись сохранения в меню
-(function(){const tb=titleBtns;titleBtns=function(){tb();const sv=loadGame();const b=document.querySelector('#tbtns .mb.big small');if(sv&&b)b.textContent=sv.s.chap||(sv.s.cg?'сюжет':'во дворе')}})();
+(function(){const tb=titleBtns;titleBtns=function(){tb();const sv=loadGame();const b=document.querySelector('#tbtns .mb.big small');if(sv&&b)b.textContent=sv.s.chap||(sv.s.cg?'сюжет':'во дворе');
+ if(stage2Open()){const n=document.createElement('button');n.className='mb big alt';n.innerHTML='▶ Этап II · Контора<small>1987–1988</small>';n.onclick=()=>startStage2(0);const t=$('tbtns'),ng=[...t.children].find(x=>/Новая игра/.test(x.textContent));t.insertBefore(n,ng?ng.nextSibling:t.firstChild);const st=$('stg2');if(st){st.style.cursor='pointer';st.onclick=()=>startStage2(0)}}}
+ const bm=bootMenu;bootMenu=function(){if(sessionStorage.getItem('kf3_go')==='s2'){sessionStorage.removeItem('kf3_go');titleBtns();return startStage2(0)}bm()}})();
+// Этап II: сразу после Этапа I (keep=1) или из меню
+function startStage2(keep){closeM();delete $('modal').dataset.lock;
+ if(G.started&&!keep){sessionStorage.setItem('kf3_go','s2');location.reload();return}
+ if(!keep){const sv=loadGame();if(sv&&sv.s&&/^(s1_end|c7|grad)/.test(sv.s.cur||''))Object.assign(s,sv.s);else Object.assign(s,{hp:100,sila:3,avt:10,dusha:60,menty:0,rub:20,sem:50,lena:10,f:{met:1},nick:'Лёша'})}
+ s.stage=2;s.f.met=1;s.cg=1;s.goal=null;s.chap='';G.started=1;$('title').style.display='none';document.body.classList.add('play');document.body.classList.toggle('fp',FP());wind();hud();
+ const sk=G.npc.shket;sk.userData.onBoard=0;sk.position.y=0;GANG.forEach(k=>{const p=G.npc[k];p.visible=false});
+ if(!G.volga){const h=W.home;G.volga=car(h.x+5.5,h.z+4,Math.PI/2,'#141414')}s.loc='home';G.set=null;G.mode='cut';fadeTo(600,()=>{card('Этап II','Контора · Казань, 1987');later(2600,()=>cgo('s2_start'))})}
+
 
 function gangHome(){const h=H();GANG.forEach(k=>{const p=N(k),hm=G.homeSpot[k];p.visible=true;p.userData.pose='stand';setEmo(p,'smirk');p.userData.look=null;goto(p,hm[0],hm[1],{sp:1.3,done:()=>{p.rotation.y=hm[2];p.userData.pose=k==='shama'||k==='mosol'?'pockets':'stand';lookAt(p,h)}})});setEmo(h,s.hp<80?'pain':'sad')}
 </script></body></html>
