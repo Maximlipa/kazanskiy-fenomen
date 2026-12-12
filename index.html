@@ -3671,4 +3671,62 @@ function rebuildPerson(key){const old=G.npc[key];if(!old)return;for(const id in 
  for(const k in old.userData)if(!['P','S','L','key','H','act','actT'].includes(k))p.userData[k]=old.userData[k];
  old.parent&&old.parent.remove(old);G.scene.add(p);const i=G.people.indexOf(old);if(i>=0)G.people[i]=p;G.npc[key]=p;if(G.hero===old)G.hero=p;if(G.cast){const j=G.cast.indexOf(old);if(j>=0)G.cast[j]=p}}
 function ageUp(){if(G.aged)return;G.aged=1;for(const k in LOOK87){LOOK[k]=Object.assign({},LOOK[k]||{},LOOK87[k]);if(LOOK87[k].hat===null)delete LOOK[k].hat;rebuildPerson(k)}}
+// ===== АДМИН-ПАНЕЛЬ: всё открыто, прыжок на любую сцену, правка героя =====
+// включается один раз ссылкой …/?admin  (выключить: …/?admin=off); живёт только в этом браузере
+(function(){const q=new URLSearchParams(location.search);if(q.has('admin')){try{if(q.get('admin')==='off')localStorage.removeItem('kf3_admin');else{localStorage.setItem('kf3_admin','1');localStorage.setItem('kf3_stage1','1')}}catch(e){}}})();
+const isAdmin=()=>{try{return localStorage.getItem('kf3_admin')==='1'}catch(e){return false}};
+// карта сюжета: у каждой сцены — глава, место, дата (наследуются от предыдущей сцены)
+let ADM=null;
+function admMap(){if(ADM)return ADM;const st=Object.assign({},s,{f:new Proxy({},{get:()=>0})});const tg=x=>{if(typeof x==='function'){try{return x(st)}catch(e){return null}}return x};
+ const info={},order=[];const q=[['start',{chap:'Этап I · Глава 1. Новенький',loc:'tram',d:'Ноябрь 1978',stage:1}],['s2_start',{chap:'Этап II · Глава 1. Возвращение',loc:'home',d:'1987',stage:2}]];
+ while(q.length){const[id,par]=q.shift();if(info[id]||!S[id])continue;const sc=S[id];const l=locOf(id);let d=par.d;try{if(sc.d)d=V(sc.d)}catch(e){}
+  const me={chap:sc.chap||par.chap,loc:l?l.replace('*',''):par.loc,d,stage:/^(s2_|e_|d_war)/.test(id)?2:par.stage};info[id]=me;order.push(id);
+  const nx=[];if(sc.redirect)nx.push(tg(sc.redirect));let cs=sc.c;try{cs=typeof cs==='function'?cs(st):cs}catch(e){cs=[]}
+  (cs||[]).forEach(c=>{nx.push(tg(c.go));if(c.roll){nx.push(c.roll.ok,c.roll.no)}});if(sc.next)nx.push(sc.next);nx.filter(Boolean).forEach(n=>q.push([n,me]))}
+ Object.keys(S).forEach(id=>{if(!info[id]&&/^(s2_|e_|d_)/.test(id)&&!/^x_/.test(id)){info[id]={chap:'Этап II · прочее',loc:locOf(id)?locOf(id).replace('*',''):'home',d:'1987',stage:2};order.push(id)}});
+ const ci={},bi={};order.forEach((id,i)=>{bi[id]=i;const c=info[id].chap;if(!(c in ci))ci[c]=i});order.sort((a,b)=>(info[a].stage-info[b].stage)||(ci[info[a].chap]-ci[info[b].chap])||(bi[a]-bi[b]));
+ return ADM={info,order}}
+function admTxt(id){try{return String(V(S[id].t)||'').replace(/\s+/g,' ').slice(0,90)}catch(e){return ''}}
+// прыжок на сцену
+function adminJump(id){const I=admMap().info[id]||{};closeM();delete $('modal').dataset.lock;
+ if(id==='start'){try{localStorage.removeItem(SAVE_KEY)}catch(e){}restart('new');return}
+ if(INTRO.test(id)){toast('Сцены поезда и приезда — через «С поезда»','m');return}
+ if(G.aged&&(I.stage||1)===1)return admJumpReload(id);if(G.train)leaveTrain();s.stage=I.stage||1;if(s.stage===2)ageUp();s.cg=1;s.goal=null;s.f.met=1;s.undo=null;G.marker.visible=false;windowView(false);zoom();
+ if(I.d){s.dt=I.d;const k=dkey(I.d);if(k)s.mlab=/\d{4}/.test(k)?k:k+' '+(I.stage===2?'1987':'1979')}
+ s.loc=I.loc||'yard';const set=setOf(id,s.loc);s.chap='';
+ G.started=1;$('title').style.display='none';document.body.classList.add('play');document.body.classList.toggle('fp',FP());wind();hud();
+ if(YARDGRP.test(id)){// встречи у коробки: банда на месте, герой рядом
+  const sk=G.npc.shket;sk.userData.onBoard=0;sk.position.y=0;GANG.forEach(k=>{const p=N(k),hm=G.homeSpot[k];p.visible=true;p.position.set(hm[0],0,hm[1]);p.rotation.y=hm[2];p.userData.pose='stand';p.userData.goTo=null});
+  const h=H();h.visible=true;h.userData.pose='stand';h.position.set(G.gang.x,0,G.gang.z+2.6);h.rotation.y=Math.PI;G.cast=[]}
+ G.mode='cut';hideDlg();clearLater();fadeTo(500,()=>{useSet(set);tod();startScene(id)})}
+// панель
+function adminPanel(tab){if(!isAdmin())return;if(document.pointerLockElement)document.exitPointerLock();tab=tab||G.admTab||'scenes';G.admTab=tab;
+ const T=(k,n)=>`<button class="${tab===k?'on':''}" onclick="adminPanel('${k}')">${n}</button>`;
+ let h=`<h3>🛠 Админ</h3><div class="seg" style="margin-bottom:10px">${T('scenes','Сцены')}${T('hero','Герой')}${T('world','Мир')}</div>`;
+ if(tab==='scenes'){h+=`<input id="admQ" placeholder="поиск: id, глава или текст" style="width:100%;padding:8px;font:inherit;margin-bottom:8px;box-sizing:border-box" oninput="admList()"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="mb" onclick="adminJump('start')">🚂 С поезда</button><button class="mb" onclick="adminJump('home1')">Дома (гл.1)</button><button class="mb" onclick="adminJump('school1')">Школа</button><button class="mb" onclick="adminJump('c7')">Суд</button><button class="mb" onclick="adminJump('s2_start')">Этап II</button></div><div id="admL" style="max-height:52vh;overflow:auto"></div>`}
+ if(tab==='hero'){const F=[['hp','❤ Здоровье',0,100],['sila','💪 Сила',0,10],['avt','★ Авторитет',-50,100],['dusha','☯ Человечность',0,100],['rub','₽ Деньги',0,9999],['sem','⌂ Семья',0,100],['lena','♥ Лена',-50,100],['menty','🚨 Розыск',0,100]];
+  h+=F.map(([k,n,a,b])=>`<div class="srow"><b>${n}</b><input type="number" min="${a}" max="${b}" value="${s[k]||0}" style="width:90px;padding:6px;font:inherit" onchange="s['${k}']=Math.max(${a},Math.min(${b},+this.value||0));hud()"></div>`).join('');
+  h+=`<div class="srow"><b>Кличка</b><input value="${esc(s.nick||'')}" style="width:140px;padding:6px;font:inherit" onchange="s.nick=this.value||'Лёша'"></div>
+  <div class="srow"><b>Флаги сюжета</b><input id="admF" value="${esc(Object.keys(s.f||{}).filter(k=>s.f[k]).join(', '))}" style="width:100%;padding:6px;font:inherit;box-sizing:border-box"></div>
+  <div class="mbtns"><button class="mb" onclick="s.f={};document.getElementById('admF').value.split(',').map(x=>x.trim()).filter(Boolean).forEach(x=>s.f[x]=1);toast('Флаги сохранены','p')">Сохранить флаги</button><button class="mb" onclick="Object.assign(s,{hp:100,sila:10,avt:100,rub:999});hud();adminPanel('hero')">Максимум всего</button></div>`}
+ if(tab==='world'){h+=`<div class="srow"><b>Время суток</b><div class="seg">${['day','eve','night'].map((m,i)=>`<button class="${G.tod===m?'on':''}" onclick="tod('${m}');adminPanel('world')">${['День','Вечер','Ночь'][i]}</button>`).join('')}</div></div>
+  <div class="srow"><b>Возраст героев</b><div class="seg"><button class="${G.aged?'':'on'}" onclick="admJumpReload(s.cur&&!/^(s2_|e_)/.test(s.cur)?s.cur:'home1')">1978</button><button class="${G.aged?'on':''}" onclick="ageUp();adminPanel('world')">1987</button></div></div>
+  <p style="margin:10px 0 4px"><b>Телепорт по району</b> (в режиме ходьбы):</p><div style="display:flex;gap:6px;flex-wrap:wrap">${['home','yard','bakery','garages','lena','roof','kach','tram','school','dk'].map(n=>`<button class="mb" onclick="admTp('${n}')">${esc(nodePt(n).t.split(' —')[0])}</button>`).join('')}</div>
+  <p style="margin:10px 0 4px"><b>Открыть</b></p><div class="mbtns"><button class="mb" onclick="admUnlock()">Открыть всё: этапы, исходы, концовки</button><button class="mb" onclick="localStorage.removeItem('kf3_admin');location.reload()">Выключить админку</button></div>`}
+ h+=`<div class="mbtns" style="margin-top:10px"><button class="mb big" onclick="closeM()">Закрыть</button></div>`;
+ $('modalIn').innerHTML=h;$('modal').style.display='flex';if(tab==='scenes')admList()}
+function admList(){const M=admMap(),qv=(($('admQ')||{}).value||'').toLowerCase();let h='',last='';
+ M.order.forEach(id=>{const I=M.info[id],t=admTxt(id);if(qv&&!(id+' '+I.chap+' '+t).toLowerCase().includes(qv))return;
+  if(I.chap!==last){last=I.chap;h+=`<div style="margin:10px 0 4px;font-weight:700;border-bottom:2px solid #1a1612">${esc(I.chap||'')}</div>`}
+  const e=S[id].end?` <span style="color:#b3261e">[${S[id].end.kind==='death'?'смерть':'концовка'}]</span>`:'';
+  h+=`<button onclick="adminJump('${id}')" style="display:block;width:100%;text-align:left;padding:6px 8px;margin:2px 0;border:1px solid #c8bca0;background:${id===s.cur?'#f0d890':'#fbf6ea'};font:inherit;font-size:13px;cursor:pointer"><b>${id}</b> <small style="color:#6a604c">· ${esc(SETN[setOf(id,I.loc)]||I.loc||'')}</small>${e}<br><span style="color:#4a4030">${esc(t)}…</span></button>`});
+ $('admL').innerHTML=h||'<p>Ничего не найдено.</p>'}
+function admTp(n){if(G.mode!=='walk'){toast('Телепорт — когда идёшь по району','m');return}const P=nodePt(n);H().position.set(P.x+1.2,0,P.z+1.2);closeM()}
+function admUnlock(){try{localStorage.setItem('kf3_stage1','1');const o={};Object.keys(OUTS).forEach(k=>o[k]=Date.now());localStorage.setItem('kf3_outs',JSON.stringify(o));const e={};Object.values(S).forEach(x=>{if(x.end&&x.end.kind!=='stage')e[x.end.id]=Date.now()});localStorage.setItem('kf3_ends',JSON.stringify(e))}catch(x){}toast('Всё открыто','p')}
+// кнопки: в главном меню, в паузе, клавиша F2
+(function(){const tb=titleBtns;titleBtns=function(){tb();if(!isAdmin())return;const b=document.createElement('button');b.className='mb';b.style.cssText='background:#1a1612;color:#f0d890';b.innerHTML='🛠 Админ-панель';b.onclick=()=>adminPanel();$('tbtns').appendChild(b)};
+ const pm=pauseMenu;pauseMenu=function(){pm();if(!isAdmin())return;const m=$('modalIn').querySelector('.mbtns');if(m){const b=document.createElement('button');b.className='mb';b.innerHTML='🛠 Админ-панель';b.onclick=()=>adminPanel();m.appendChild(b)}}})();
+addEventListener('keydown',e=>{if(e.code==='F2'&&isAdmin()){e.preventDefault();adminPanel()}});
+function admJumpReload(id){sessionStorage.setItem('kf3_jump',id);location.reload()}
+(function(){const bm=bootMenu;bootMenu=function(){const j=sessionStorage.getItem('kf3_jump');if(j&&isAdmin()){sessionStorage.removeItem('kf3_jump');titleBtns();return adminJump(j)}bm()}})();
 </script></body></html>
